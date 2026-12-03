@@ -1,7 +1,7 @@
 // Fetches Notion page content and renders it as HTML.
 
 export const NOTION_VERSION = "2026-03-11";
-const MAX_DEPTH = 3;
+const MAX_DEPTH = 8;
 const MAX_DB_ROWS = 100;
 
 export function escapeHtml(value) {
@@ -30,40 +30,44 @@ export function normalizePageId(value) {
   return match ? match[1].toLowerCase() : null;
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 /**
- * A Notion API client with a request budget.
- * Workers limit how many requests one visit may make (50 on the Free plan),
- * so once the budget runs out we stop loading deeper content instead of failing.
+ * A small Notion API client for the build script.
+ * Requests run one at a time with a short pause, and rate-limit (429) or
+ * server errors are retried, so a long crawl stays within Notion's limits.
  */
 export class NotionClient {
-  constructor(token, budget = 45) {
+  constructor(token, { pauseMs = 350, retries = 5 } = {}) {
     this.token = token;
-    this.remaining = budget;
-    this.truncated = false;
-  }
-
-  canFetch() {
-    if (this.remaining > 0) return true;
-    this.truncated = true;
-    return false;
+    this.pauseMs = pauseMs;
+    this.retries = retries;
+    this.count = 0;
   }
 
   async request(path, init = {}) {
-    this.remaining -= 1;
-    const res = await fetch(`https://api.notion.com/v1${path}`, {
-      ...init,
-      headers: {
-        Authorization: `Bearer ${this.token}`,
-        "Notion-Version": NOTION_VERSION,
-        ...(init.body ? { "Content-Type": "application/json" } : {}),
-      },
-    });
-    if (!res.ok) {
+    for (let attempt = 0; ; attempt += 1) {
+      await sleep(this.pauseMs);
+      this.count += 1;
+      const res = await fetch(`https://api.notion.com/v1${path}`, {
+        ...init,
+        headers: {
+          Authorization: `Bearer ${this.token}`,
+          "Notion-Version": NOTION_VERSION,
+          ...(init.body ? { "Content-Type": "application/json" } : {}),
+        },
+      });
+      if (res.ok) return res.json();
+      const retryable = res.status === 429 || res.status >= 500;
+      if (retryable && attempt < this.retries) {
+        const wait = Number(res.headers.get("Retry-After")) || 2 ** attempt;
+        await sleep(wait * 1000);
+        continue;
+      }
       const err = new Error(`Notion API ${res.status} on ${path}`);
       err.status = res.status;
       throw err;
     }
-    return res.json();
   }
 
   get(path) {
@@ -79,7 +83,6 @@ async function listChildren(client, blockId) {
   const results = [];
   let cursor;
   do {
-    if (!client.canFetch()) break;
     const query = new URLSearchParams({ page_size: "100" });
     if (cursor) query.set("start_cursor", cursor);
     const data = await client.get(`/blocks/${blockId}/children?${query}`);
@@ -91,13 +94,11 @@ async function listChildren(client, blockId) {
 
 /** Loads a database's first data source: its columns and up to MAX_DB_ROWS rows. */
 async function fetchDatabase(client, databaseId) {
-  if (!client.canFetch()) return { skipped: true };
   try {
     const db = await client.get(`/databases/${databaseId}`);
     const source = (db.data_sources || [])[0];
-    if (!source || !client.canFetch()) return { title: db.title, skipped: true };
+    if (!source) return { title: db.title, skipped: true };
     const schema = await client.get(`/data_sources/${source.id}`);
-    if (!client.canFetch()) return { title: db.title, skipped: true };
     const query = await client.post(`/data_sources/${source.id}/query`, { page_size: MAX_DB_ROWS });
     return {
       title: db.title,
@@ -119,7 +120,7 @@ export async function fetchBlocks(client, blockId, depth = 0) {
     if (block.type === "child_database") {
       block.database = await fetchDatabase(client, block.id);
     } else if (block.has_children && block.type !== "child_page") {
-      if (depth >= MAX_DEPTH || !client.canFetch()) {
+      if (depth >= MAX_DEPTH) {
         block.childrenSkipped = true;
       } else {
         block.children = await fetchBlocks(client, block.id, depth + 1);
@@ -127,34 +128,6 @@ export async function fetchBlocks(client, blockId, depth = 0) {
     }
   }
   return blocks;
-}
-
-/** Fetches a page object (properties, icon, parent). */
-export function fetchPage(client, pageId) {
-  return client.get(`/pages/${pageId}`);
-}
-
-/**
- * Walks up a page's parents and returns true if `rootId` is among them.
- * Used so that /works/:id/p/:pageId only serves pages under that work's Notion page.
- */
-export async function isDescendant(client, page, rootId, maxSteps = 12) {
-  let parent = page.parent;
-  for (let i = 0; i < maxSteps && parent; i += 1) {
-    let next;
-    if (parent.type === "page_id") {
-      if (normalizePageId(parent.page_id) === rootId) return true;
-      next = await client.get(`/pages/${parent.page_id}`);
-    } else if (parent.type === "data_source_id" || parent.type === "database_id") {
-      next = await client.get(`/databases/${parent.database_id}`);
-    } else if (parent.type === "block_id") {
-      next = await client.get(`/blocks/${parent.block_id}`);
-    } else {
-      return false; // workspace or unknown
-    }
-    parent = next.parent;
-  }
-  return false;
 }
 
 export function plainText(richText = []) {
@@ -187,7 +160,10 @@ export function renderRichText(richText = []) {
 
 function fileUrl(file) {
   if (!file) return null;
-  return safeUrl(file.type === "external" ? file.external?.url : file.file?.url);
+  const url = file.type === "external" ? file.external?.url : file.file?.url;
+  // Notion-hosted files are downloaded at build time and point to a local path.
+  if (typeof url === "string" && url.startsWith("/notion-assets/")) return url;
+  return safeUrl(url);
 }
 
 function formatDate(date) {
@@ -268,7 +244,8 @@ function renderDatabase(block, ctx) {
       const value = row.properties?.[c.name];
       if (c.type === "title") {
         const text = escapeHtml(plainText(value?.title)) || escapeHtml(ctx.t.untitled);
-        return `<td><a href="${escapeHtml(ctx.pageLink(row.id))}">${text}</a></td>`;
+        const href = ctx.pageLink(row.id);
+        return href ? `<td><a href="${escapeHtml(href)}">${text}</a></td>` : `<td>${text}</td>`;
       }
       return `<td>${renderProperty(value)}</td>`;
     }).join("");
@@ -347,13 +324,17 @@ function renderBlock(block, ctx) {
       return `<div class="column">${renderChildren(block, ctx)}</div>`;
     case "synced_block":
       return renderChildren(block, ctx);
-    case "child_page":
-      return `<p class="subpage"><a href="${escapeHtml(ctx.pageLink(block.id))}">${escapeHtml(value.title || ctx.t.untitled)}</a></p>`;
+    case "child_page": {
+      const href = ctx.pageLink(block.id);
+      const label = escapeHtml(value.title || ctx.t.untitled);
+      return href ? `<p class="subpage"><a href="${escapeHtml(href)}">${label}</a></p>` : "";
+    }
     case "child_database":
       return renderDatabase(block, ctx);
     case "link_to_page": {
-      const id = value.page_id;
-      return id ? `<p class="subpage"><a href="${escapeHtml(ctx.pageLink(id))}">${escapeHtml(ctx.t.linkedPage)}</a></p>` : "";
+      // Only link pages that are part of the site; others stay private.
+      const href = value.page_id ? ctx.pageLink(value.page_id) : null;
+      return href ? `<p class="subpage"><a href="${escapeHtml(href)}">${escapeHtml(ctx.t.linkedPage)}</a></p>` : "";
     }
     default:
       // Other unsupported blocks are skipped.
@@ -363,7 +344,7 @@ function renderBlock(block, ctx) {
 
 /**
  * Renders a list of blocks, grouping consecutive list items into <ul>/<ol>.
- * ctx: { pageLink(id) => url, t: UI strings }
+ * ctx: { pageLink(id) => url or null, t: UI strings }
  */
 export function renderBlocks(blocks = [], ctx) {
   let html = "";

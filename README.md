@@ -6,39 +6,48 @@ Kackey のポートフォリオサイトです。#KackeyAI として AI と協�
 
 ## 構成
 
-- `public/` … 公開するファイル一式（HTML / CSS / JavaScript）
+- `public/` … サイトの元になるファイル一式（HTML / CSS / JavaScript）
   - `public/data/works.json` … 作品データ。作品の追加・更新はこのファイルを編集するだけで反映されます
-- `src/worker.js` … 作品の詳細ページ（`/works/〈作品ID〉`）を表示する Worker。本文は Notion から読み込みます
-- `src/notion.js` … Notion のブロックを HTML に変換する処理
-- `wrangler.jsonc` … Cloudflare Workers（静的アセット＋Worker）の設定
+- `scripts/build.mjs` … サイトを `dist/` に組み立てるスクリプト。各作品の詳細ページを Notion から読み込んで HTML にします
+- `src/notion.js` … Notion のブロックとデータベースを HTML に変換する処理
+- `.github/workflows/deploy.yml` … GitHub Actions でビルドして Cloudflare に公開する設定
+- `wrangler.jsonc` … Cloudflare Workers（静的アセットのみ）の設定
 
 ## 作品の詳細ページ（Notion連携）
 
-各作品の説明は Notion で書き、サイトのデザインで表示します。
+各作品の説明は Notion で書き、ビルド時に HTML にしてサイトのデザインで表示します。表示のたびに Notion を読みに行かないので、長いページでも省略されません。
 
-1. Notion でインテグレーションを作成し、トークンを Cloudflare の Worker にシークレット `NOTION_TOKEN` として登録する（ダッシュボードの Settings › Variables and Secrets）
-2. 説明を書いた Notion ページを、そのインテグレーションに共有する（ページ右上の「…」›「接続」）
+1. Notion でインテグレーションを作成する（権限は「コンテンツを読み取る」だけ）
+2. 説明を書いた Notion ページを、そのインテグレーションに接続する（ページ右上の「…」›「接続」）。親ページに接続すれば、配下のページとデータベースにも効きます
 3. `public/data/works.json` の該当作品の `notion.ja`（英語版があれば `notion.en`）に、ページのURLかIDを書く
 
-ページの内容は30分キャッシュされます。`notion` が空の作品は「準備中」と表示されます。
-
+- URL：日本語は `/works/〈作品ID〉/`、英語は `/en/works/〈作品ID〉/`
 - ページ内のデータベースは表として表示します（人物・メール・電話番号・ファイルの列は出しません。1つのデータベースにつき先頭100件まで）
-- 子ページとデータベースの各行は `/works/〈作品ID〉/p/〈ページID〉` で開けます。作品のNotionページの配下にあるページだけを表示します
-- 1回の表示で呼ぶNotion APIの回数に上限があります（既定45回。Workersの無料プランの上限50回に収めるため）。長いページは一部を省略して表示します。有料プランでは環境変数 `NOTION_FETCH_BUDGET` で上限を上げられます
+- 子ページとデータベースの各行は `/works/〈作品ID〉/p/〈ページID〉/` に出力します。作品のNotionページの配下にあるページだけを出力し、配下の外へのリンクは表示しません
+- Notion に置いた画像とファイルは、ビルド時にダウンロードして `/notion-assets/` から配信します
+- `notion` が空の作品や、読み込めなかった作品は「準備中」などの案内を表示します
+
+## 公開（GitHub Actions）
+
+| きっかけ | 動き |
+| --- | --- |
+| `main` への push、毎日 5:00（日本時間）、手動実行 | ビルドして本番に公開 |
+| `main` 以外のブランチへの push | ビルドしてプレビュー版だけアップロード（本番は変わりません） |
+
+Notion を直した内容は、次の毎日の更新で反映されます。すぐ反映したいときは、GitHub の Actions タブで「Build and deploy」を手動実行します。
+
+GitHub のリポジトリに、次のシークレットを登録してください（Settings › Secrets and variables › Actions）。
+
+- `NOTION_TOKEN` … Notion インテグレーションのトークン
+- `CLOUDFLARE_API_TOKEN` … Cloudflare の API トークン（テンプレート「Edit Cloudflare Workers」で作成）
+- `CLOUDFLARE_ACCOUNT_ID` … Cloudflare のアカウントID
 
 ## ローカルで確認する
 
 ```sh
 npm install
 cp .dev.vars.example .dev.vars   # NOTION_TOKEN を書く（コミットしない）
-npm run dev
-```
-
-## デプロイ
-
-```sh
-npx wrangler login   # 初回のみ
-npm run deploy
+npm run dev                      # ビルドしてから wrangler dev で起動
 ```
 
 ## Claude との協業について

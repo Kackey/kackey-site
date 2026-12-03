@@ -6,39 +6,48 @@ Kackey's portfolio site. It showcases the things I've built together with AI und
 
 ## Layout
 
-- `public/` — everything that gets served (HTML / CSS / JavaScript)
+- `public/` — the source files of the site (HTML / CSS / JavaScript)
   - `public/data/works.json` — the works data; add or update a work by editing this file only
-- `src/worker.js` — Worker that serves the work detail pages (`/works/<work id>`), with content loaded from Notion
-- `src/notion.js` — converts Notion blocks to HTML
-- `wrangler.jsonc` — Cloudflare Workers (static assets + Worker) configuration
+- `scripts/build.mjs` — builds the site into `dist/`, rendering each work's detail page from Notion
+- `src/notion.js` — converts Notion blocks and databases to HTML
+- `.github/workflows/deploy.yml` — GitHub Actions workflow that builds and publishes to Cloudflare
+- `wrangler.jsonc` — Cloudflare Workers configuration (static assets only)
 
 ## Work detail pages (Notion)
 
-Each work's write-up is written in Notion and shown in the site's own design.
+Each work's write-up is written in Notion and turned into HTML at build time, in the site's own design. Pages don't call Notion on every view, so long pages are never cut short.
 
-1. Create a Notion integration and add its token to the Worker as the secret `NOTION_TOKEN` (Cloudflare dashboard › Settings › Variables and Secrets)
-2. Share each write-up page with that integration (the page's "…" menu › Connections)
+1. Create a Notion integration (the "Read content" capability is enough)
+2. Connect each write-up page to that integration (the page's "…" menu › Connections). Connecting a parent page also covers the pages and databases under it
 3. Put the page URL or ID in `notion.ja` (and `notion.en` for an English version) of the work in `public/data/works.json`
 
-Page content is cached for 30 minutes. Works with an empty `notion` show a "coming soon" note.
-
+- URLs: `/works/<work id>/` in Japanese, `/en/works/<work id>/` in English
 - Databases on a page are shown as tables (people, email, phone and file columns are hidden; up to the first 100 rows per database)
-- Child pages and database rows open at `/works/<work id>/p/<page id>`. Only pages under the work's Notion page are served
-- Each page view makes a limited number of Notion API calls (45 by default, to stay within the Workers Free plan limit of 50). Long pages are shown with some parts omitted. On a paid plan, raise the limit with the `NOTION_FETCH_BUDGET` variable
+- Child pages and database rows are written to `/works/<work id>/p/<page id>/`. Only pages under the work's Notion page are published; links to pages outside it are not shown
+- Images and files stored in Notion are downloaded at build time and served from `/notion-assets/`
+- Works with an empty `notion`, or whose page couldn't be read, show a short note instead
+
+## Publishing (GitHub Actions)
+
+| Trigger | What happens |
+| --- | --- |
+| Push to `main`, daily at 05:00 JST, manual run | Build and deploy to production |
+| Push to any other branch | Build and upload a preview version only (production is untouched) |
+
+Notion edits show up after the next daily build. To publish them right away, run "Build and deploy" from the Actions tab on GitHub.
+
+Add these repository secrets on GitHub (Settings › Secrets and variables › Actions):
+
+- `NOTION_TOKEN` — the Notion integration token
+- `CLOUDFLARE_API_TOKEN` — a Cloudflare API token (created from the "Edit Cloudflare Workers" template)
+- `CLOUDFLARE_ACCOUNT_ID` — your Cloudflare account ID
 
 ## Run locally
 
 ```sh
 npm install
 cp .dev.vars.example .dev.vars   # put NOTION_TOKEN here (never commit it)
-npm run dev
-```
-
-## Deploy
-
-```sh
-npx wrangler login   # first time only
-npm run deploy
+npm run dev                      # builds, then starts wrangler dev
 ```
 
 ## Working with Claude

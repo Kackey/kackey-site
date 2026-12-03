@@ -10,8 +10,8 @@
         "en": "Claude FDE Project"
       },
       "desc": {
-        "ja": "Claude Forward Deployed Engineer（FDE）を目指す7か月の学習プロジェクト。学習計画、修了証の記録、スプリントでの進捗管理まで、AIと一緒に組み立てて公開しています。",
-        "en": "A seven-month learning project toward Claude Forward Deployed Engineer (FDE). The study plan, certificate log and sprint tracking are all built with AI, and shared in the open."
+        "ja": "Claude Frontier Deployed Engineer（FDE）を目指す7か月の学習プロジェクト。学習計画、修了証の記録、スプリントでの進捗管理まで、AIと一緒に組み立てて公開しています。",
+        "en": "A seven-month learning project toward Claude Frontier Deployed Engineer (FDE). The study plan, certificate log and sprint tracking are all built with AI, and shared in the open."
       },
       "stack": [
         "Claude Code",

@@ -4,8 +4,9 @@
   "type": "module",
   "description": "Kackey's portfolio site (#KackeyAI), served by Cloudflare Workers static assets.",
   "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "build": "node scripts/build.mjs",
+    "dev": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

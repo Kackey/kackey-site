@@ -64,6 +64,11 @@ function titleOf(w) {
   return typeof w.title === "string" ? w.title : (w.title[state.lang] || w.title.ja);
 }
 
+/** Detail pages are prebuilt: /works/<id>/ (Japanese) and /en/works/<id>/ (English). */
+function detailPath(id) {
+  return `${state.lang === "en" ? "/en" : ""}/works/${encodeURIComponent(id)}/`;
+}
+
 function renderStrings() {
   document.documentElement.lang = state.lang;
   const t = STRINGS[state.lang];
@@ -87,7 +92,7 @@ function renderWorks() {
     });
     const links = el("div", { class: "card-links" },
       w.links.map((l) => el("a", { href: l.url, text: l.label, target: "_blank", rel: "noopener" })));
-    const detailUrl = `/works/${encodeURIComponent(w.id)}${state.lang === "en" ? "?lang=en" : ""}`;
+    const detailUrl = detailPath(w.id);
     const metaLabel = w.featured
       ? el("span", {}, [el("span", { class: "featured-label", text: t.featured }), ` ${SERIES_LABEL[w.series] || w.series}`])
       : el("span", { text: SERIES_LABEL[w.series] || w.series });
@@ -109,7 +114,7 @@ function renderBeforeAi() {
   box.replaceChildren();
   for (const b of state.data.beforeAi) {
     const h = el("h3");
-    h.append(el("a", { href: `/works/${encodeURIComponent(b.id)}${state.lang === "en" ? "?lang=en" : ""}`, text: titleOf(b) }));
+    h.append(el("a", { href: detailPath(b.id), text: titleOf(b) }));
     box.append(h, el("p", { text: b.desc[state.lang] }));
   }
 }
