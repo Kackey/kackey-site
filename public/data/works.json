@@ -1,0 +1,134 @@
+{
+  "works": [
+    {
+      "id": "spoon-awards-simp-tracker",
+      "series": "build-log",
+      "status": "live",
+      "title": "Spoon Awards Simp Tracker",
+      "desc": {
+        "ja": "推しへ贈ったスプと金額を記録するスプレッドシート。英語版・日本語版を公開。",
+        "en": "A spreadsheet to track the Spoons (and money) you send during Spoon Awards. Available in English and Japanese."
+      },
+      "stack": ["Google Sheets"],
+      "links": []
+    },
+    {
+      "id": "text-tools",
+      "series": "build-log",
+      "status": "live",
+      "title": "Text Tools",
+      "desc": {
+        "ja": "文字数カウント、表→Markdown、表→テキスト。ブラウザですぐ使える3つの小さな道具。",
+        "en": "Character counter, table to Markdown, table to plain text: three small tools that run in your browser."
+      },
+      "stack": ["HTML", "JavaScript"],
+      "links": [
+        { "label": "char-count", "url": "https://github.com/Kackey/char-count" },
+        { "label": "table-to-markdown", "url": "https://github.com/Kackey/table-to-markdown" },
+        { "label": "table-to-plaintext", "url": "https://github.com/Kackey/table-to-plaintext" }
+      ]
+    },
+    {
+      "id": "competitive-programming-local-kit",
+      "series": "dojo",
+      "status": "live",
+      "title": "Competitive Programming Local Kit",
+      "desc": {
+        "ja": "AtCoder・paizaの問題を手元のVS Codeで解く非公式ツール。取り込み・テスト・デバッグまで。",
+        "en": "Unofficial tools for solving AtCoder and paiza problems in local VS Code: import samples, run tests, debug."
+      },
+      "stack": ["Python", "VS Code", "GitHub Actions"],
+      "links": [
+        { "label": "atcoder-local", "url": "https://github.com/Kackey/atcoder-local" },
+        { "label": "paiza-local", "url": "https://github.com/Kackey/paiza-local" }
+      ]
+    },
+    {
+      "id": "x-notion-bookmark-sync",
+      "series": "build-log",
+      "status": "wip",
+      "title": "X → Notion Bookmark Sync",
+      "desc": {
+        "ja": "Xのブックマークを公式APIで取得し、Notionへタグ付きで同期する仕組み。",
+        "en": "Fetches X bookmarks via the official API and syncs them to Notion with tags."
+      },
+      "stack": ["X API", "Notion API", "Claude"],
+      "links": []
+    },
+    {
+      "id": "multi-ai-dev-team",
+      "series": "lab-log",
+      "status": "wip",
+      "title": "Multi-AI Dev Team",
+      "desc": {
+        "ja": "Claude Codeを司令塔に、設計・UI・テスト・レビューを複数のAIで分担する開発環境。",
+        "en": "A dev setup where Claude Code leads and several AIs share design, UI, testing and review."
+      },
+      "stack": ["Claude Code", "Antigravity"],
+      "links": []
+    },
+    {
+      "id": "kh-anime",
+      "series": "build-log",
+      "status": "wip",
+      "title": "kh-anime",
+      "desc": {
+        "ja": "KHシステム式英語直解アニメーション。Anime.js v5で制作中。",
+        "en": "KH-system English direct-comprehension animations, built with Anime.js v5."
+      },
+      "stack": ["TypeScript", "Anime.js"],
+      "links": []
+    },
+    {
+      "id": "coding-kata",
+      "series": "dojo",
+      "status": "wip",
+      "title": "CodingKata",
+      "desc": {
+        "ja": "コーディング・カタの練習帳。準備中。",
+        "en": "A practice book of coding katas. Coming soon."
+      },
+      "stack": [],
+      "links": [{ "label": "GitHub", "url": "https://github.com/Kackey/CodingKata" }]
+    },
+    {
+      "id": "writing-pipeline",
+      "series": "ops-notes",
+      "status": "in-use",
+      "title": "Writing Pipeline",
+      "desc": {
+        "ja": "思いついた文章をためて推敲し、公開まで管理するNotionのデータベース。",
+        "en": "A Notion database for stocking drafts, revising them and tracking them to publication."
+      },
+      "stack": ["Notion"],
+      "links": []
+    },
+    {
+      "id": "times-buddy",
+      "series": "ops-notes",
+      "status": "in-use",
+      "title": "times-buddy",
+      "desc": {
+        "ja": "Slackの日記チャンネルに返信するボットと、毎週の振り返り。",
+        "en": "A bot that replies in my Slack diary channel, plus a weekly review."
+      },
+      "stack": ["Slack", "Make", "Claude"],
+      "links": []
+    }
+  ],
+  "beforeAi": [
+    {
+      "id": "anki-custom-notetypes",
+      "title": "Anki Custom NoteTypes",
+      "desc": {
+        "ja": "英語学習のために自作したAnkiのノートタイプ8種。AIと協業する前から、自分の学び方に合わせて道具を作ってきた記録です。",
+        "en": "Eight hand-built Anki note types for learning English — tools I was making for my own way of learning before working with AI."
+      },
+      "links": [{ "label": "GitHub", "url": "https://github.com/Kackey/Anki_Custom_NoteTypes" }]
+    }
+  ],
+  "updates": [
+    { "date": "2026.12", "text": { "ja": "サイトを公開しました", "en": "Launched this site" } },
+    { "date": "2026.11", "text": { "ja": "Spoon Awards Simp Tracker を公開", "en": "Released Spoon Awards Simp Tracker" } }
+  ]
+}

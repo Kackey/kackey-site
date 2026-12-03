@@ -1,0 +1,12 @@
+{
+  "name": "kackey-site",
+  "private": true,
+  "description": "Kackey's portfolio site (#KackeyAI), served by Cloudflare Workers static assets.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
