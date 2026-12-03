@@ -4,7 +4,7 @@ Notes for Claude when working in this repository.
 
 ## What this is
 
-Kackey's portfolio site for #KackeyAI. Plain static HTML / CSS / JavaScript in `public/`, served by Cloudflare Workers static assets. A small Worker (`src/worker.js`) renders `/works/:id` detail pages from Notion (`src/notion.js`, Notion-Version `2026-03-11`). No build step.
+Kackey's portfolio site for #KackeyAI. Plain static HTML / CSS / JavaScript in `public/`, served by Cloudflare Workers static assets. A small Worker (`src/worker.js`) renders `/works/:id` detail pages and `/works/:id/p/:pageId` sub-pages from Notion (`src/notion.js`, Notion-Version `2026-03-11`). No build step.
 
 ## Rules
 

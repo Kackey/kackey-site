@@ -10,7 +10,6 @@ import {
   fetchPage,
   isDescendant,
   normalizePageId,
-  pageIcon,
   pageTitle,
   renderBlocks,
   renderPageProperties,
@@ -238,9 +237,9 @@ async function handleSubpage(request, env, ctx, id, rawPageId) {
     }
 
     const title = pageTitle(page) || T[lang].untitled;
-    const icon = pageIcon(page);
+    // Notion page icons are not shown: the site design uses no emoji.
     const header = `<p class="breadcrumb"><a href="/works/${work.id}${lang === "en" ? "?lang=en" : ""}">${escapeHtml(titleOf(work, lang))}</a></p>
-      <h1>${icon ? `${escapeHtml(icon)} ` : ""}${escapeHtml(title)}</h1>`;
+      <h1>${escapeHtml(title)}</h1>`;
     const html = layout({ lang, url, title: `${title} · ${titleOf(work, lang)}`, description: "", header, bodyHtml: body });
     return htmlResponse(html, cacheable);
   });

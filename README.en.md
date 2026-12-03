@@ -22,6 +22,10 @@ Each work's write-up is written in Notion and shown in the site's own design.
 
 Page content is cached for 30 minutes. Works with an empty `notion` show a "coming soon" note.
 
+- Databases on a page are shown as tables (people, email, phone and file columns are hidden; up to the first 100 rows per database)
+- Child pages and database rows open at `/works/<work id>/p/<page id>`. Only pages under the work's Notion page are served
+- Each page view makes a limited number of Notion API calls (45 by default, to stay within the Workers Free plan limit of 50). Long pages are shown with some parts omitted. On a paid plan, raise the limit with the `NOTION_FETCH_BUDGET` variable
+
 ## Run locally
 
 ```sh
