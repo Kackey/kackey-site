@@ -78,11 +78,12 @@ function renderWorks() {
     });
     const links = el("div", { class: "card-links" },
       w.links.map((l) => el("a", { href: l.url, text: l.label, target: "_blank", rel: "noopener" })));
+    const detailUrl = `/works/${encodeURIComponent(w.id)}${state.lang === "en" ? "?lang=en" : ""}`;
     grid.append(el("article", { class: "card" }, [
       el("div", { class: "thumb", text: t.screenshot }),
       el("div", { class: "card-body" }, [
         el("div", { class: "card-meta" }, [el("span", { text: SERIES_LABEL[w.series] || w.series }), badge]),
-        el("h3", { text: w.title }),
+        el("h3", {}, [el("a", { class: "card-link", href: detailUrl, text: w.title })]),
         el("p", { class: "desc", text: w.desc[state.lang] }),
         w.stack.length ? el("p", { class: "stack", text: w.stack.join(" · ") }) : el("span"),
         links,
@@ -96,7 +97,7 @@ function renderBeforeAi() {
   box.replaceChildren();
   for (const b of state.data.beforeAi) {
     const h = el("h3");
-    h.append(b.links[0] ? el("a", { href: b.links[0].url, text: b.title, target: "_blank", rel: "noopener" }) : b.title);
+    h.append(el("a", { href: `/works/${encodeURIComponent(b.id)}${state.lang === "en" ? "?lang=en" : ""}`, text: b.title }));
     box.append(h, el("p", { text: b.desc[state.lang] }));
   }
 }

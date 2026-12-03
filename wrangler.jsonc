@@ -1,11 +1,19 @@
 {
-  // Cloudflare Workers (static assets only for now).
-  // A Worker script for the visitor counter will be added later.
+  // Cloudflare Workers: static assets in ./public, plus a Worker for /works/:id
+  // detail pages rendered from Notion.
+  // Secret required in production: NOTION_TOKEN (set in the Cloudflare dashboard,
+  // Settings > Variables and Secrets). Never commit it.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "kackey-site",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./public",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/works/*"]
+  },
+  "observability": {
+    "enabled": true
   }
 }

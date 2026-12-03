@@ -9,8 +9,14 @@
         "ja": "推しへ贈ったスプと金額を記録するスプレッドシート。英語版・日本語版を公開。",
         "en": "A spreadsheet to track the Spoons (and money) you send during Spoon Awards. Available in English and Japanese."
       },
-      "stack": ["Google Sheets"],
-      "links": []
+      "stack": [
+        "Google Sheets"
+      ],
+      "links": [],
+      "notion": {
+        "ja": "",
+        "en": ""
+      }
     },
     {
       "id": "text-tools",
@@ -21,12 +27,28 @@
         "ja": "文字数カウント、表→Markdown、表→テキスト。ブラウザですぐ使える3つの小さな道具。",
         "en": "Character counter, table to Markdown, table to plain text: three small tools that run in your browser."
       },
-      "stack": ["HTML", "JavaScript"],
+      "stack": [
+        "HTML",
+        "JavaScript"
+      ],
       "links": [
-        { "label": "char-count", "url": "https://github.com/Kackey/char-count" },
-        { "label": "table-to-markdown", "url": "https://github.com/Kackey/table-to-markdown" },
-        { "label": "table-to-plaintext", "url": "https://github.com/Kackey/table-to-plaintext" }
-      ]
+        {
+          "label": "char-count",
+          "url": "https://github.com/Kackey/char-count"
+        },
+        {
+          "label": "table-to-markdown",
+          "url": "https://github.com/Kackey/table-to-markdown"
+        },
+        {
+          "label": "table-to-plaintext",
+          "url": "https://github.com/Kackey/table-to-plaintext"
+        }
+      ],
+      "notion": {
+        "ja": "",
+        "en": ""
+      }
     },
     {
       "id": "competitive-programming-local-kit",
@@ -37,11 +59,25 @@
         "ja": "AtCoder・paizaの問題を手元のVS Codeで解く非公式ツール。取り込み・テスト・デバッグまで。",
         "en": "Unofficial tools for solving AtCoder and paiza problems in local VS Code: import samples, run tests, debug."
       },
-      "stack": ["Python", "VS Code", "GitHub Actions"],
+      "stack": [
+        "Python",
+        "VS Code",
+        "GitHub Actions"
+      ],
       "links": [
-        { "label": "atcoder-local", "url": "https://github.com/Kackey/atcoder-local" },
-        { "label": "paiza-local", "url": "https://github.com/Kackey/paiza-local" }
-      ]
+        {
+          "label": "atcoder-local",
+          "url": "https://github.com/Kackey/atcoder-local"
+        },
+        {
+          "label": "paiza-local",
+          "url": "https://github.com/Kackey/paiza-local"
+        }
+      ],
+      "notion": {
+        "ja": "",
+        "en": ""
+      }
     },
     {
       "id": "x-notion-bookmark-sync",
@@ -52,8 +88,16 @@
         "ja": "Xのブックマークを公式APIで取得し、Notionへタグ付きで同期する仕組み。",
         "en": "Fetches X bookmarks via the official API and syncs them to Notion with tags."
       },
-      "stack": ["X API", "Notion API", "Claude"],
-      "links": []
+      "stack": [
+        "X API",
+        "Notion API",
+        "Claude"
+      ],
+      "links": [],
+      "notion": {
+        "ja": "",
+        "en": ""
+      }
     },
     {
       "id": "multi-ai-dev-team",
@@ -64,8 +108,15 @@
         "ja": "Claude Codeを司令塔に、設計・UI・テスト・レビューを複数のAIで分担する開発環境。",
         "en": "A dev setup where Claude Code leads and several AIs share design, UI, testing and review."
       },
-      "stack": ["Claude Code", "Antigravity"],
-      "links": []
+      "stack": [
+        "Claude Code",
+        "Antigravity"
+      ],
+      "links": [],
+      "notion": {
+        "ja": "",
+        "en": ""
+      }
     },
     {
       "id": "kh-anime",
@@ -76,8 +127,15 @@
         "ja": "KHシステム式英語直解アニメーション。Anime.js v5で制作中。",
         "en": "KH-system English direct-comprehension animations, built with Anime.js v5."
       },
-      "stack": ["TypeScript", "Anime.js"],
-      "links": []
+      "stack": [
+        "TypeScript",
+        "Anime.js"
+      ],
+      "links": [],
+      "notion": {
+        "ja": "",
+        "en": ""
+      }
     },
     {
       "id": "coding-kata",
@@ -89,7 +147,16 @@
         "en": "A practice book of coding katas. Coming soon."
       },
       "stack": [],
-      "links": [{ "label": "GitHub", "url": "https://github.com/Kackey/CodingKata" }]
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/Kackey/CodingKata"
+        }
+      ],
+      "notion": {
+        "ja": "",
+        "en": ""
+      }
     },
     {
       "id": "writing-pipeline",
@@ -100,8 +167,14 @@
         "ja": "思いついた文章をためて推敲し、公開まで管理するNotionのデータベース。",
         "en": "A Notion database for stocking drafts, revising them and tracking them to publication."
       },
-      "stack": ["Notion"],
-      "links": []
+      "stack": [
+        "Notion"
+      ],
+      "links": [],
+      "notion": {
+        "ja": "",
+        "en": ""
+      }
     },
     {
       "id": "times-buddy",
@@ -112,8 +185,16 @@
         "ja": "Slackの日記チャンネルに返信するボットと、毎週の振り返り。",
         "en": "A bot that replies in my Slack diary channel, plus a weekly review."
       },
-      "stack": ["Slack", "Make", "Claude"],
-      "links": []
+      "stack": [
+        "Slack",
+        "Make",
+        "Claude"
+      ],
+      "links": [],
+      "notion": {
+        "ja": "",
+        "en": ""
+      }
     }
   ],
   "beforeAi": [
@@ -124,11 +205,32 @@
         "ja": "英語学習のために自作したAnkiのノートタイプ8種。AIと協業する前から、自分の学び方に合わせて道具を作ってきた記録です。",
         "en": "Eight hand-built Anki note types for learning English — tools I was making for my own way of learning before working with AI."
       },
-      "links": [{ "label": "GitHub", "url": "https://github.com/Kackey/Anki_Custom_NoteTypes" }]
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/Kackey/Anki_Custom_NoteTypes"
+        }
+      ],
+      "notion": {
+        "ja": "",
+        "en": ""
+      }
     }
   ],
   "updates": [
-    { "date": "2026.12", "text": { "ja": "サイトを公開しました", "en": "Launched this site" } },
-    { "date": "2026.11", "text": { "ja": "Spoon Awards Simp Tracker を公開", "en": "Released Spoon Awards Simp Tracker" } }
+    {
+      "date": "2026.12",
+      "text": {
+        "ja": "サイトを公開しました",
+        "en": "Launched this site"
+      }
+    },
+    {
+      "date": "2026.11",
+      "text": {
+        "ja": "Spoon Awards Simp Tracker を公開",
+        "en": "Released Spoon Awards Simp Tracker"
+      }
+    }
   ]
 }
