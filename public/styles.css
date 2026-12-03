@@ -51,6 +51,14 @@ h2 { margin: 0; font-size: 32px; letter-spacing: -0.01em; }
 .card { position: relative; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; transition: border-color .15s; }
 .card:hover { border-color: var(--ink); }
 .card-link { text-decoration: none; }
+/* Featured work: spans two columns on wide screens, image beside the text. */
+.card-featured { border-color: var(--ink); }
+@media (min-width: 720px) {
+  .card-featured { grid-column: span 2; flex-direction: row; }
+  .card-featured .thumb { flex: 0 0 45%; height: auto; min-height: 240px; }
+  .card-featured h3 { font-size: 24px; }
+}
+.featured-label { font: 700 11px var(--mono); padding: 3px 9px; border-radius: 999px; background: var(--ink); color: var(--surface); margin-right: 6px; }
 .card-link::after { content: ""; position: absolute; inset: 0; }
 .card-link:focus-visible { outline: none; }
 .card:has(.card-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -123,3 +131,18 @@ h2 { margin: 0; font-size: 32px; letter-spacing: -0.01em; }
 .prose .column { flex: 1 1 240px; min-width: 0; }
 .prose .link-card a { font-family: var(--mono); font-size: 14px; word-break: break-all; }
 a.lang-toggle { text-decoration: none; display: inline-flex; align-items: center; }
+
+/* Notion databases and sub-pages on detail pages */
+.prose .db { margin: 32px 0; }
+.prose .db-title { font-size: 17px; margin: 0 0 10px; }
+.prose .db td a, .prose .subpage a { text-decoration: none; border-bottom: 1px solid var(--line); }
+.prose .db td a:hover, .prose .subpage a:hover { border-bottom-color: var(--ink); }
+.prose .db .tag { display: inline-block; font: 500 11px var(--mono); padding: 1px 8px; margin: 1px 4px 1px 0; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
+.prose .db .more { font-size: 13px; color: var(--muted); }
+.prose .subpage { margin: 6px 0; }
+.prose .subpage a::before { content: "→ "; color: var(--muted); }
+.prose .props { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; margin: 0 0 32px; font-size: 14px; }
+.prose .props dt { color: var(--muted); font-family: var(--mono); font-size: 12px; padding-top: 2px; }
+.prose .props dd { margin: 0; }
+.breadcrumb { font: 500 12px var(--mono); color: var(--muted); margin-bottom: 8px; }
+.breadcrumb a { color: inherit; }

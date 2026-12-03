@@ -19,6 +19,7 @@ const STRINGS = {
     linksTitle: "Links / 相互リンク",
     linksBody: "相互リンク歓迎です。バナーはご自由にお使いください。",
     screenshot: "[スクリーンショット]",
+    featured: "注目",
   },
   en: {
     heroTitle: "Building small tools,<br>together with AI.",
@@ -29,6 +30,7 @@ const STRINGS = {
     linksTitle: "Links",
     linksBody: "Link exchanges welcome. Feel free to use the banner.",
     screenshot: "[screenshot]",
+    featured: "Featured",
   },
 };
 
@@ -57,6 +59,11 @@ function el(tag, attrs = {}, children = []) {
   return node;
 }
 
+/** Titles may be a plain string or { ja, en }. */
+function titleOf(w) {
+  return typeof w.title === "string" ? w.title : (w.title[state.lang] || w.title.ja);
+}
+
 function renderStrings() {
   document.documentElement.lang = state.lang;
   const t = STRINGS[state.lang];
@@ -70,7 +77,9 @@ function renderWorks() {
   const grid = document.getElementById("works-grid");
   grid.replaceChildren();
   const t = STRINGS[state.lang];
-  const items = state.data.works.filter((w) => state.filter === "all" || w.series === state.filter);
+  const items = state.data.works
+    .filter((w) => state.filter === "all" || w.series === state.filter)
+    .sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
   for (const w of items) {
     const badge = el("span", {
       class: w.status === "wip" ? "badge badge-wip" : "badge",
@@ -79,11 +88,14 @@ function renderWorks() {
     const links = el("div", { class: "card-links" },
       w.links.map((l) => el("a", { href: l.url, text: l.label, target: "_blank", rel: "noopener" })));
     const detailUrl = `/works/${encodeURIComponent(w.id)}${state.lang === "en" ? "?lang=en" : ""}`;
-    grid.append(el("article", { class: "card" }, [
+    const metaLabel = w.featured
+      ? el("span", {}, [el("span", { class: "featured-label", text: t.featured }), ` ${SERIES_LABEL[w.series] || w.series}`])
+      : el("span", { text: SERIES_LABEL[w.series] || w.series });
+    grid.append(el("article", { class: w.featured ? "card card-featured" : "card" }, [
       el("div", { class: "thumb", text: t.screenshot }),
       el("div", { class: "card-body" }, [
-        el("div", { class: "card-meta" }, [el("span", { text: SERIES_LABEL[w.series] || w.series }), badge]),
-        el("h3", {}, [el("a", { class: "card-link", href: detailUrl, text: w.title })]),
+        el("div", { class: "card-meta" }, [metaLabel, badge]),
+        el("h3", {}, [el("a", { class: "card-link", href: detailUrl, text: titleOf(w) })]),
         el("p", { class: "desc", text: w.desc[state.lang] }),
         w.stack.length ? el("p", { class: "stack", text: w.stack.join(" · ") }) : el("span"),
         links,
@@ -97,7 +109,7 @@ function renderBeforeAi() {
   box.replaceChildren();
   for (const b of state.data.beforeAi) {
     const h = el("h3");
-    h.append(el("a", { href: `/works/${encodeURIComponent(b.id)}${state.lang === "en" ? "?lang=en" : ""}`, text: b.title }));
+    h.append(el("a", { href: `/works/${encodeURIComponent(b.id)}${state.lang === "en" ? "?lang=en" : ""}`, text: titleOf(b) }));
     box.append(h, el("p", { text: b.desc[state.lang] }));
   }
 }
