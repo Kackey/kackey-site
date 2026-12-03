@@ -42,6 +42,8 @@ Add these repository secrets on GitHub (Settings › Secrets and variables › A
 - `CLOUDFLARE_API_TOKEN` — a Cloudflare API token (created from the "Edit Cloudflare Workers" template)
 - `CLOUDFLARE_ACCOUNT_ID` — your Cloudflare account ID
 
+If the Cloudflare secrets are missing (on a fork, for example), the workflow only builds and skips the deploy, so the run does not fail. Without `NOTION_TOKEN`, detail pages show a coming-soon note.
+
 ## Run locally
 
 ```sh

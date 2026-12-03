@@ -42,6 +42,8 @@ GitHub のリポジトリに、次のシークレットを登録してくださ�
 - `CLOUDFLARE_API_TOKEN` … Cloudflare の API トークン（テンプレート「Edit Cloudflare Workers」で作成）
 - `CLOUDFLARE_ACCOUNT_ID` … Cloudflare のアカウントID
 
+Cloudflare のシークレットが未登録のとき（fork など）は、ビルドだけ行ってデプロイは飛ばします（実行は失敗扱いになりません）。`NOTION_TOKEN` が未登録のときは、詳細ページが「準備中」表示になります。
+
 ## ローカルで確認する
 
 ```sh
