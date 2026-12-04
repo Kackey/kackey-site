@@ -184,6 +184,35 @@
       }
     },
     {
+      "id": "kackey-site",
+      "series": "build-log",
+      "status": "wip",
+      "title": {
+        "ja": "Kackeyポートフォリオサイト",
+        "en": "Kackey Portfolio Site"
+      },
+      "desc": {
+        "ja": "このサイトそのもの。デザイン案の比較からCloudflareでの公開、Notionと連携した詳細ページまで、AIと一緒に設計・構築した記録です。",
+        "en": "This very site. From comparing design drafts to hosting on Cloudflare and Notion-powered detail pages, a record of designing and building it with AI."
+      },
+      "stack": [
+        "Cloudflare Workers",
+        "GitHub Actions",
+        "Notion API",
+        "Claude Code"
+      ],
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/Kackey/kackey-site"
+        }
+      ],
+      "notion": {
+        "ja": "https://app.notion.com/p/42c9abbbb505808d8d0cdc73927e0808",
+        "en": ""
+      }
+    },
+    {
       "id": "anki-card-automation",
       "series": "build-log",
       "status": "wip",
