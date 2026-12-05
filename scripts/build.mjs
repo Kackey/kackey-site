@@ -34,8 +34,9 @@ const SERIES_LABEL = {
   "lab-log": "Lab Log",
   "dojo": "Dojo",
   "ops-notes": "Ops Notes",
+  "before-ai": "Before AI",
 };
-const STATUS_LABEL = { live: "Live", wip: "WIP", "in-use": "In use" };
+const STATUS_LABEL = { live: "Live", wip: "WIP", "in-use": "In use", archive: "Archive" };
 const LANGS = ["ja", "en"];
 
 const T = {
@@ -222,61 +223,135 @@ function workHeader(work, lang) {
 }
 
 // ---------------------------------------------------------------------------
-// Thumbnails (from the "Portfolio detail pages" Notion database)
+// Works data (from the "Portfolio detail pages" Notion database)
+//
+// The database is the source of truth for the works list: one row per work.
+// Only rows with "掲載" checked and "公開範囲" = "公開" are published.
+// Without NOTION_TOKEN the build falls back to public/data/works.json.
 
 // Data source of the works database in Notion (teamspace "Kackey-Site").
 const WORKS_DATA_SOURCE = process.env.WORKS_DATA_SOURCE || "42b9abbb-b505-800f-a36d-000bc007ff8c";
 const THUMB_DIR = "thumbs";
 
+const SERIES_KEY = {
+  "Build Log": "build-log",
+  "Lab Log": "lab-log",
+  "Dojo": "dojo",
+  "Ops Notes": "ops-notes",
+  "Before AI": "before-ai",
+};
+const STATUS_KEY = { "Live": "live", "WIP": "wip", "In use": "in-use", "Archive": "archive" };
+
 const plainText = (prop) => (prop?.rich_text || prop?.title || []).map((t) => t.plain_text).join("").trim();
+const selectName = (prop) => prop?.select?.name || "";
 
 function fileSource(file) {
   if (!file) return null;
   return file.type === "external" ? file.external?.url : file.file?.url;
 }
 
-/**
- * Reads the works database and downloads each work's thumbnail
- * ("サムネイル" property, falling back to the page cover) into dist/thumbs.
- * Returns a map of work id -> site path. Failures only log a warning.
- */
-async function loadThumbnails(client) {
-  const thumbs = new Map();
-  if (!client) return thumbs;
-  let rows = [];
+/** Parses the "リンク" property: one "label | URL" per line. */
+function parseLinks(text) {
+  const links = [];
+  for (const line of text.split("\n")) {
+    const at = line.lastIndexOf("|");
+    if (at < 0) continue;
+    const label = line.slice(0, at).replace(/\\$/, "").trim();
+    const url = line.slice(at + 1).trim();
+    if (label && /^https?:\/\//.test(url)) links.push({ label, url });
+  }
+  return links;
+}
+
+async function queryWorksDatabase(client) {
+  const rows = [];
+  let cursor;
+  do {
+    const body = { page_size: 100, ...(cursor ? { start_cursor: cursor } : {}) };
+    const res = await client.post(`/data_sources/${WORKS_DATA_SOURCE}/query`, body);
+    rows.push(...res.results);
+    cursor = res.has_more ? res.next_cursor : null;
+  } while (cursor);
+  return rows;
+}
+
+/** Downloads a row's thumbnail ("サムネイル", falling back to the page cover) into dist/thumbs. */
+async function downloadThumbnail(row, id) {
+  const files = row.properties?.["サムネイル"]?.files || [];
+  const remote = fileSource(files[0]) || fileSource(row.cover);
+  if (!remote) return undefined;
   try {
-    let cursor;
-    do {
-      const body = { page_size: 100, ...(cursor ? { start_cursor: cursor } : {}) };
-      const res = await client.post(`/data_sources/${WORKS_DATA_SOURCE}/query`, body);
-      rows.push(...res.results);
-      cursor = res.has_more ? res.next_cursor : null;
-    } while (cursor);
+    const res = await fetch(remote);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const buf = Buffer.from(await res.arrayBuffer());
+    const ext = (path.extname(new URL(remote).pathname) || ".png").toLowerCase().slice(0, 6);
+    const name = `${id}-${createHash("sha1").update(buf).digest("hex").slice(0, 8)}${ext}`;
+    await writeFile(path.join(DIST, THUMB_DIR, name), buf);
+    return `/${THUMB_DIR}/${name}`;
   } catch (err) {
-    console.warn(`  ! thumbnails: could not read the works database (${err.message})`);
-    return thumbs;
+    console.warn(`  ! thumbnail for ${id}: ${err.message}`);
+    return undefined;
   }
+}
+
+/** Turns one database row into the work object the site uses. */
+async function rowToWork(row) {
+  const p = row.properties || {};
+  const id = plainText(p["作品ID"]);
+  const titleJa = plainText(p["名前"]);
+  const useExternal = Boolean(p["外部ページを使う"]?.checkbox);
+  return {
+    id,
+    series: SERIES_KEY[selectName(p["シリーズ"])] || "build-log",
+    status: STATUS_KEY[selectName(p["状態"])] || "wip",
+    featured: Boolean(p["注目"]?.checkbox),
+    order: p["並び順"]?.number ?? 9999,
+    title: { ja: titleJa, en: plainText(p["Title (EN)"]) || titleJa },
+    desc: { ja: plainText(p["説明（日本語）"]), en: plainText(p["Description (EN)"]) },
+    stack: (p["技術"]?.multi_select || []).map((o) => o.name),
+    links: parseLinks(plainText(p["リンク"])),
+    notion: {
+      ja: useExternal ? (p["外部ページURL"]?.url || "") : row.id,
+      en: p["英語版ページURL"]?.url || "",
+    },
+    thumbnail: await downloadThumbnail(row, id),
+  };
+}
+
+/**
+ * Loads the works list from the Notion database.
+ * Returns { works, beforeAi } sorted by "並び順".
+ */
+async function loadWorksFromNotion(client) {
+  const rows = await queryWorksDatabase(client);
   await mkdir(path.join(DIST, THUMB_DIR), { recursive: true });
+  const works = [];
+  const beforeAi = [];
+  const seen = new Set();
   for (const row of rows) {
-    const id = plainText(row.properties?.["作品ID"]);
-    if (!/^[a-z0-9-]+$/.test(id)) continue;
-    const files = row.properties?.["サムネイル"]?.files || [];
-    const remote = fileSource(files[0]) || fileSource(row.cover);
-    if (!remote) continue;
-    try {
-      const res = await fetch(remote);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const buf = Buffer.from(await res.arrayBuffer());
-      const ext = (path.extname(new URL(remote).pathname) || ".png").toLowerCase().slice(0, 6);
-      const name = `${id}-${createHash("sha1").update(buf).digest("hex").slice(0, 8)}${ext}`;
-      await writeFile(path.join(DIST, THUMB_DIR, name), buf);
-      thumbs.set(id, `/${THUMB_DIR}/${name}`);
-    } catch (err) {
-      console.warn(`  ! thumbnail for ${id}: ${err.message}`);
+    const p = row.properties || {};
+    if (!p["掲載"]?.checkbox) continue;
+    const id = plainText(p["作品ID"]);
+    const name = plainText(p["名前"]);
+    if (!/^[a-z0-9-]+$/.test(id) || seen.has(id)) {
+      console.warn(`  ! skipped "${name}": missing, invalid or duplicate 作品ID (${id || "empty"})`);
+      continue;
     }
+    const access = selectName(p["公開範囲"]) || "公開";
+    if (access !== "公開") {
+      console.log(`  - skipped ${id}: 公開範囲 is ${access} (protected pages are not published yet)`);
+      continue;
+    }
+    seen.add(id);
+    const work = await rowToWork(row);
+    (work.series === "before-ai" ? beforeAi : works).push(work);
   }
-  console.log(`Thumbnails: ${thumbs.size}`);
-  return thumbs;
+  const byOrder = (a, b) => a.order - b.order;
+  works.sort(byOrder);
+  beforeAi.sort(byOrder);
+  const thumbs = [...works, ...beforeAi].filter((w) => w.thumbnail).length;
+  console.log(`Works from Notion: ${works.length} (+${beforeAi.length} Before AI), thumbnails: ${thumbs}`);
+  return { works, beforeAi };
 }
 
 async function writePage(pathname, html) {
@@ -293,16 +368,16 @@ async function main() {
   await mkdir(path.join(DIST, ASSET_DIR), { recursive: true });
 
   const data = JSON.parse(await readFile(path.join(PUBLIC, "data", "works.json"), "utf8"));
-  const works = [...data.works, ...data.beforeAi];
   const token = await loadToken();
   const client = token ? new NotionClient(token) : null;
-  if (!client) console.warn("NOTION_TOKEN is not set: detail pages will show a coming-soon note.");
-
-  // Add thumbnail paths to the works data the top page reads.
-  const thumbs = await loadThumbnails(client);
-  for (const work of works) {
-    if (thumbs.has(work.id)) work.thumbnail = thumbs.get(work.id);
+  if (client) {
+    // The Notion database replaces the works lists; "updates" stays in works.json.
+    // If the database cannot be read, the build fails rather than publish stale data.
+    Object.assign(data, await loadWorksFromNotion(client));
+  } else {
+    console.warn("NOTION_TOKEN is not set: using public/data/works.json, and detail pages will show a coming-soon note.");
   }
+  const works = [...data.works, ...data.beforeAi];
   await writeFile(path.join(DIST, "data", "works.json"), `${JSON.stringify(data, null, 2)}\n`);
 
   const pages = new Map();

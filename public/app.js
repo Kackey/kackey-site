@@ -7,7 +7,7 @@ const SERIES_LABEL = {
   "ops-notes": "Ops Notes",
 };
 
-const STATUS_LABEL = { live: "Live", wip: "WIP", "in-use": "In use" };
+const STATUS_LABEL = { live: "Live", wip: "WIP", "in-use": "In use", archive: "Archive" };
 
 const STRINGS = {
   ja: {

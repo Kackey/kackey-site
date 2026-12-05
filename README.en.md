@@ -7,29 +7,30 @@ Kackey's portfolio site. It showcases the things I've built together with AI und
 ## Layout
 
 - `public/` — the source files of the site (HTML / CSS / JavaScript)
-  - `public/data/works.json` — the works data; add or update a work by editing this file only
+  - `public/data/works.json` — the updates list, and fallback works data used when Notion can't be read (no `NOTION_TOKEN`)
 - `scripts/build.mjs` — builds the site into `dist/`, rendering each work's detail page from Notion
 - `src/notion.js` — converts Notion blocks and databases to HTML
 - `.github/workflows/deploy.yml` — GitHub Actions workflow that builds and publishes to Cloudflare
 - `wrangler.jsonc` — Cloudflare Workers configuration (static assets only)
 
-## Work detail pages (Notion)
+## Works data and detail pages (Notion)
 
-Each work's write-up is written in Notion and turned into HTML at build time, in the site's own design. Pages don't call Notion on every view, so long pages are never cut short.
+The works list comes from the Notion database "ポートフォリオ詳細ページ管理" (one row per work). Write-ups are turned into HTML at build time, in the site's own design. Pages don't call Notion on every view, so long pages are never cut short.
 
-1. Create a Notion integration (the "Read content" capability is enough)
-2. Connect each write-up page to that integration (the page's "…" menu › Connections). Connecting a parent page also covers the pages and databases under it
-3. Put the page URL or ID in `notion.ja` (and `notion.en` for an English version) of the work in `public/data/works.json`
+1. Create a Notion integration (the "Read content" capability is enough) and connect it to the database and to any page used as an external page (the page's "…" menu › Connections)
+2. Only rows with "掲載" (publish) checked and "公開範囲" (access) set to "公開" (public) are published. Email-only and password rows wait until access control is in place
+3. A work's detail page is the row's own body, or the page in "外部ページURL" when "外部ページを使う" is checked. An English version goes in "英語版ページURL"
+4. Cards are sorted by "並び順" (order). Works with "注目" (featured) checked come first as a wide card
 
 - URLs: `/works/<work id>/` in Japanese, `/en/works/<work id>/` in English
 - Databases on a page are shown as tables (people, email, phone and file columns are hidden; up to the first 100 rows per database)
 - Child pages and database rows are written to `/works/<work id>/p/<page id>/`. Only pages under the work's Notion page are published; links to pages outside it are not shown
 - Images and files stored in Notion are downloaded at build time and served from `/notion-assets/`
-- Works with an empty `notion`, or whose page couldn't be read, show a short note instead
+- Works whose page couldn't be read show a short note. If `NOTION_TOKEN` is set but the database can't be read, the build fails so stale content is never published
 
 ## Card thumbnails
 
-Card images on the top page come from the "サムネイル" (thumbnail) property of the Notion works database, or the page cover when it is empty. The build downloads them and serves them from the site. A row is matched to a work when its "作品ID" equals the work's `id` in `works.json`. Images are expected to be landscape, 16:10.
+Card images on the top page come from the "サムネイル" (thumbnail) property of the Notion works database, or the page cover when it is empty. The build downloads them and serves them from the site. Images are expected to be landscape, 16:10.
 
 ## Publishing (GitHub Actions)
 
