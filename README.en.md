@@ -27,6 +27,10 @@ Each work's write-up is written in Notion and turned into HTML at build time, in
 - Images and files stored in Notion are downloaded at build time and served from `/notion-assets/`
 - Works with an empty `notion`, or whose page couldn't be read, show a short note instead
 
+## Card thumbnails
+
+Card images on the top page come from the "サムネイル" (thumbnail) property of the Notion works database, or the page cover when it is empty. The build downloads them and serves them from the site. A row is matched to a work when its "作品ID" equals the work's `id` in `works.json`. Images are expected to be landscape, 16:10.
+
 ## Publishing (GitHub Actions)
 
 | Trigger | What happens |

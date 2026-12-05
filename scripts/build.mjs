@@ -221,6 +221,64 @@ function workHeader(work, lang) {
       ${links ? `<div class="card-links" aria-label="${t.links}">${links}</div>` : ""}`;
 }
 
+// ---------------------------------------------------------------------------
+// Thumbnails (from the "Portfolio detail pages" Notion database)
+
+// Data source of the works database in Notion (teamspace "Kackey-Site").
+const WORKS_DATA_SOURCE = process.env.WORKS_DATA_SOURCE || "42b9abbb-b505-800f-a36d-000bc007ff8c";
+const THUMB_DIR = "thumbs";
+
+const plainText = (prop) => (prop?.rich_text || prop?.title || []).map((t) => t.plain_text).join("").trim();
+
+function fileSource(file) {
+  if (!file) return null;
+  return file.type === "external" ? file.external?.url : file.file?.url;
+}
+
+/**
+ * Reads the works database and downloads each work's thumbnail
+ * ("サムネイル" property, falling back to the page cover) into dist/thumbs.
+ * Returns a map of work id -> site path. Failures only log a warning.
+ */
+async function loadThumbnails(client) {
+  const thumbs = new Map();
+  if (!client) return thumbs;
+  let rows = [];
+  try {
+    let cursor;
+    do {
+      const body = { page_size: 100, ...(cursor ? { start_cursor: cursor } : {}) };
+      const res = await client.post(`/data_sources/${WORKS_DATA_SOURCE}/query`, body);
+      rows.push(...res.results);
+      cursor = res.has_more ? res.next_cursor : null;
+    } while (cursor);
+  } catch (err) {
+    console.warn(`  ! thumbnails: could not read the works database (${err.message})`);
+    return thumbs;
+  }
+  await mkdir(path.join(DIST, THUMB_DIR), { recursive: true });
+  for (const row of rows) {
+    const id = plainText(row.properties?.["作品ID"]);
+    if (!/^[a-z0-9-]+$/.test(id)) continue;
+    const files = row.properties?.["サムネイル"]?.files || [];
+    const remote = fileSource(files[0]) || fileSource(row.cover);
+    if (!remote) continue;
+    try {
+      const res = await fetch(remote);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const buf = Buffer.from(await res.arrayBuffer());
+      const ext = (path.extname(new URL(remote).pathname) || ".png").toLowerCase().slice(0, 6);
+      const name = `${id}-${createHash("sha1").update(buf).digest("hex").slice(0, 8)}${ext}`;
+      await writeFile(path.join(DIST, THUMB_DIR, name), buf);
+      thumbs.set(id, `/${THUMB_DIR}/${name}`);
+    } catch (err) {
+      console.warn(`  ! thumbnail for ${id}: ${err.message}`);
+    }
+  }
+  console.log(`Thumbnails: ${thumbs.size}`);
+  return thumbs;
+}
+
 async function writePage(pathname, html) {
   const file = path.join(DIST, pathname, "index.html");
   await mkdir(path.dirname(file), { recursive: true });
@@ -239,6 +297,13 @@ async function main() {
   const token = await loadToken();
   const client = token ? new NotionClient(token) : null;
   if (!client) console.warn("NOTION_TOKEN is not set: detail pages will show a coming-soon note.");
+
+  // Add thumbnail paths to the works data the top page reads.
+  const thumbs = await loadThumbnails(client);
+  for (const work of works) {
+    if (thumbs.has(work.id)) work.thumbnail = thumbs.get(work.id);
+  }
+  await writeFile(path.join(DIST, "data", "works.json"), `${JSON.stringify(data, null, 2)}\n`);
 
   const pages = new Map();
   let failures = 0;

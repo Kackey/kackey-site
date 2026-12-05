@@ -17,9 +17,9 @@ Kackey's portfolio site for #KackeyAI. Plain static HTML / CSS / JavaScript in `
 - `NOTION_TOKEN`, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are GitHub Actions secrets (`NOTION_TOKEN` also goes in `.dev.vars` locally). Never commit them, print them, or ask for them in chat.
 - Only pages under a work's Notion page are published. Do not add links or crawling that reach outside that tree.
 - Each work's Notion page goes in `notion.ja` / `notion.en` in `works.json` (URL or ID).
+- Card thumbnails come from the Notion works database (data source `42b9abbb-b505-800f-a36d-000bc007ff8c`, property `サムネイル`, falling back to the page cover). The build matches rows to works by `作品ID`, downloads the image to `dist/thumbs/`, and adds `thumbnail` to `dist/data/works.json`. Do not add `thumbnail` to `public/data/works.json` by hand.
 
 ## Planned
 
 - Visitor counter backed by a Worker endpoint (KV or D1). The footer currently shows a placeholder (`renderCounter` in `public/app.js`).
-- Screenshots for each work card.
 - Link-exchange banner (88×31) as an image.

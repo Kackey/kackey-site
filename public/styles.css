@@ -55,7 +55,8 @@ h2 { margin: 0; font-size: 32px; letter-spacing: -0.01em; }
 .card-featured { border-color: var(--ink); }
 @media (min-width: 720px) {
   .card-featured { grid-column: span 2; flex-direction: row; }
-  .card-featured .thumb { flex: 0 0 45%; height: auto; min-height: 240px; }
+  .card-featured .thumb { flex: 0 0 45%; aspect-ratio: auto; min-height: 240px; }
+  .card-featured .thumb.has-image { border-bottom: 0; border-right: 1px solid var(--line); }
   .card-featured h3 { font-size: 24px; }
 }
 .featured-label { font: 700 11px var(--mono); padding: 3px 9px; border-radius: 999px; background: var(--ink); color: var(--surface); margin-right: 6px; }
@@ -63,7 +64,9 @@ h2 { margin: 0; font-size: 32px; letter-spacing: -0.01em; }
 .card-link:focus-visible { outline: none; }
 .card:has(.card-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .card-links a { position: relative; z-index: 1; }
-.thumb { height: 168px; background: var(--thumb); display: flex; align-items: center; justify-content: center; font: 400 12px var(--mono); color: var(--faint); }
+.thumb { aspect-ratio: 16 / 10; background: var(--thumb); display: flex; align-items: center; justify-content: center; font: 400 12px var(--mono); color: var(--faint); }
+.thumb.has-image { overflow: hidden; border-bottom: 1px solid var(--line); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
 .card-body { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1; }
 .card-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font: 500 12px var(--mono); color: var(--muted); }
 .badge { font: 500 11px var(--mono); padding: 3px 9px; border-radius: 999px; border: 1px solid var(--ink); color: var(--ink); }

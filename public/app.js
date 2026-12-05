@@ -97,7 +97,9 @@ function renderWorks() {
       ? el("span", {}, [el("span", { class: "featured-label", text: t.featured }), ` ${SERIES_LABEL[w.series] || w.series}`])
       : el("span", { text: SERIES_LABEL[w.series] || w.series });
     grid.append(el("article", { class: w.featured ? "card card-featured" : "card" }, [
-      el("div", { class: "thumb", text: t.screenshot }),
+      w.thumbnail
+        ? el("div", { class: "thumb has-image" }, [el("img", { src: w.thumbnail, alt: "", loading: "lazy", decoding: "async" })])
+        : el("div", { class: "thumb", text: t.screenshot }),
       el("div", { class: "card-body" }, [
         el("div", { class: "card-meta" }, [metaLabel, badge]),
         el("h3", {}, [el("a", { class: "card-link", href: detailUrl, text: titleOf(w) })]),
