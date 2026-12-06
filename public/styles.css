@@ -28,7 +28,6 @@ a:hover { color: var(--accent); }
 .logo { font-weight: 700; font-size: 20px; letter-spacing: -0.02em; text-decoration: none; }
 .nav { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; font-size: 14px; }
 .nav a { text-decoration: none; }
-.lang-toggle { font: 500 12px var(--mono); padding: 8px 12px; min-height: 36px; border: 1px solid var(--ink); background: transparent; color: var(--ink); border-radius: 999px; cursor: pointer; }
 
 .hero { padding: 112px 0 96px; display: flex; flex-direction: column; gap: 24px; }
 .eyebrow { margin: 0; font-size: 13px; font-weight: 500; color: var(--accent); }
@@ -133,7 +132,6 @@ h2 { margin: 0; font-size: 32px; letter-spacing: -0.01em; }
 .prose .columns { display: flex; flex-wrap: wrap; gap: 24px; }
 .prose .column { flex: 1 1 240px; min-width: 0; }
 .prose .link-card a { font-family: var(--mono); font-size: 14px; word-break: break-all; }
-a.lang-toggle { text-decoration: none; display: inline-flex; align-items: center; }
 
 /* Notion databases and sub-pages on detail pages */
 .prose .db { margin: 32px 0; }

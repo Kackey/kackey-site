@@ -1,18 +1,12 @@
 {
   "works": [
     {
-      "id": "claude-fde-project",
+      "id": "claude-learning-project",
       "series": "dojo",
       "status": "wip",
       "featured": true,
-      "title": {
-        "ja": "Claude FDE 獲得プロジェクト",
-        "en": "Claude FDE Project"
-      },
-      "desc": {
-        "ja": "Claude Frontier Deployed Engineer（FDE）を目指す7か月の学習プロジェクト。学習計画、修了証の記録、スプリントでの進捗管理まで、AIと一緒に組み立てて公開しています。",
-        "en": "A seven-month learning project toward Claude Frontier Deployed Engineer (FDE). The study plan, certificate log and sprint tracking are all built with AI, and shared in the open."
-      },
+      "title": "Claude 学習プロジェクト 2026–2027",
+      "desc": "Claudeを日本語のリソースで学び直す10か月の学習プロジェクト。修了バッジ13本と成果物3点を目標に、計画・進捗管理・振り返りまでAIと一緒に組み立てて公開しています。",
       "stack": [
         "Claude Code",
         "Claude API",
@@ -20,38 +14,26 @@
         "Notion"
       ],
       "links": [],
-      "notion": {
-        "ja": "https://app.notion.com/p/4249abbbb50580b19b19e023d0e36ae0",
-        "en": ""
-      }
+      "notion": "https://app.notion.com/p/4249abbbb50580b19b19e023d0e36ae0"
     },
     {
       "id": "spoon-awards-simp-tracker",
       "series": "build-log",
       "status": "live",
       "title": "Spoon Awards Simp Tracker",
-      "desc": {
-        "ja": "推しへ贈ったスプと金額を記録するスプレッドシート。英語版・日本語版を公開。",
-        "en": "A spreadsheet to track the Spoons (and money) you send during Spoon Awards. Available in English and Japanese."
-      },
+      "desc": "推しへ贈ったスプと金額を記録するスプレッドシート。英語版・日本語版を公開。",
       "stack": [
         "Google Sheets"
       ],
       "links": [],
-      "notion": {
-        "ja": "",
-        "en": ""
-      }
+      "notion": ""
     },
     {
       "id": "text-tools",
       "series": "build-log",
       "status": "live",
       "title": "Text Tools",
-      "desc": {
-        "ja": "文字数カウント、表→Markdown、表→テキスト。ブラウザですぐ使える3つの小さな道具。",
-        "en": "Character counter, table to Markdown, table to plain text: three small tools that run in your browser."
-      },
+      "desc": "文字数カウント、表→Markdown、表→テキスト。ブラウザですぐ使える3つの小さな道具。",
       "stack": [
         "HTML",
         "JavaScript"
@@ -70,20 +52,14 @@
           "url": "https://github.com/Kackey/table-to-plaintext"
         }
       ],
-      "notion": {
-        "ja": "",
-        "en": ""
-      }
+      "notion": ""
     },
     {
       "id": "competitive-programming-local-kit",
       "series": "dojo",
       "status": "live",
       "title": "Competitive Programming Local Kit",
-      "desc": {
-        "ja": "AtCoder・paizaの問題を手元のVS Codeで解く非公式ツール。取り込み・テスト・デバッグまで。",
-        "en": "Unofficial tools for solving AtCoder and paiza problems in local VS Code: import samples, run tests, debug."
-      },
+      "desc": "AtCoder・paizaの問題を手元のVS Codeで解く非公式ツール。取り込み・テスト・デバッグまで。",
       "stack": [
         "Python",
         "VS Code",
@@ -99,78 +75,54 @@
           "url": "https://github.com/Kackey/paiza-local"
         }
       ],
-      "notion": {
-        "ja": "",
-        "en": ""
-      }
+      "notion": ""
     },
     {
       "id": "x-notion-bookmark-sync",
       "series": "build-log",
       "status": "wip",
       "title": "X → Notion Bookmark Sync",
-      "desc": {
-        "ja": "Xのブックマークを公式APIで取得し、Notionへタグ付きで同期する仕組み。",
-        "en": "Fetches X bookmarks via the official API and syncs them to Notion with tags."
-      },
+      "desc": "Xのブックマークを公式APIで取得し、Notionへタグ付きで同期する仕組み。",
       "stack": [
         "X API",
         "Notion API",
         "Claude"
       ],
       "links": [],
-      "notion": {
-        "ja": "",
-        "en": ""
-      }
+      "notion": ""
     },
     {
       "id": "multi-ai-dev-team",
       "series": "lab-log",
       "status": "wip",
       "title": "Multi-AI Dev Team",
-      "desc": {
-        "ja": "Claude Codeを司令塔に、設計・UI・テスト・レビューを複数のAIで分担する開発環境。",
-        "en": "A dev setup where Claude Code leads and several AIs share design, UI, testing and review."
-      },
+      "desc": "Claude Codeを司令塔に、設計・UI・テスト・レビューを複数のAIで分担する開発環境。",
       "stack": [
         "Claude Code",
         "Antigravity"
       ],
       "links": [],
-      "notion": {
-        "ja": "",
-        "en": ""
-      }
+      "notion": ""
     },
     {
       "id": "kh-anime",
       "series": "build-log",
       "status": "wip",
       "title": "kh-anime",
-      "desc": {
-        "ja": "KHシステム式英語直解アニメーション。Anime.js v5で制作中。",
-        "en": "KH-system English direct-comprehension animations, built with Anime.js v5."
-      },
+      "desc": "KHシステム式英語直解アニメーション。Anime.js v5で制作中。",
       "stack": [
         "TypeScript",
         "Anime.js"
       ],
       "links": [],
-      "notion": {
-        "ja": "",
-        "en": ""
-      }
+      "notion": ""
     },
     {
       "id": "coding-kata",
       "series": "dojo",
       "status": "wip",
       "title": "CodingKata",
-      "desc": {
-        "ja": "コーディング・カタの練習帳。準備中。",
-        "en": "A practice book of coding katas. Coming soon."
-      },
+      "desc": "コーディング・カタの練習帳。準備中。",
       "stack": [],
       "links": [
         {
@@ -178,23 +130,14 @@
           "url": "https://github.com/Kackey/CodingKata"
         }
       ],
-      "notion": {
-        "ja": "",
-        "en": ""
-      }
+      "notion": ""
     },
     {
       "id": "kackey-site",
       "series": "build-log",
       "status": "wip",
-      "title": {
-        "ja": "Kackeyポートフォリオサイト",
-        "en": "Kackey Portfolio Site"
-      },
-      "desc": {
-        "ja": "このサイトそのもの。デザイン案の比較からCloudflareでの公開、Notionと連携した詳細ページまで、AIと一緒に設計・構築した記録です。",
-        "en": "This very site. From comparing design drafts to hosting on Cloudflare and Notion-powered detail pages, a record of designing and building it with AI."
-      },
+      "title": "Kackeyポートフォリオサイト",
+      "desc": "このサイトそのもの。デザイン案の比較からCloudflareでの公開、Notionと連携した詳細ページまで、AIと一緒に設計・構築した記録です。",
       "stack": [
         "Cloudflare Workers",
         "GitHub Actions",
@@ -207,23 +150,14 @@
           "url": "https://github.com/Kackey/kackey-site"
         }
       ],
-      "notion": {
-        "ja": "https://app.notion.com/p/42c9abbbb505808d8d0cdc73927e0808",
-        "en": ""
-      }
+      "notion": "https://app.notion.com/p/42c9abbbb505808d8d0cdc73927e0808"
     },
     {
       "id": "anki-card-automation",
       "series": "build-log",
       "status": "wip",
-      "title": {
-        "ja": "Anki英単語カード自動生成システム",
-        "en": "Anki Vocabulary Card Generator"
-      },
-      "desc": {
-        "ja": "単語集のページを撮るだけで、読み取り・追加の例文・音声・画像までそろったAnkiカードを自動で作るシステム。いまは設計段階です。",
-        "en": "Snap a page of a vocabulary book and get a finished Anki card: text, extra example sentences, audio and an image. Currently in the design stage."
-      },
+      "title": "Anki英単語カード自動生成システム",
+      "desc": "単語集のページを撮るだけで、読み取り・追加の例文・音声・画像までそろったAnkiカードを自動で作るシステム。いまは設計段階です。",
       "stack": [
         "Python",
         "Claude API",
@@ -231,130 +165,85 @@
         "AnkiConnect"
       ],
       "links": [],
-      "notion": {
-        "ja": "https://app.notion.com/p/4249abbbb505804c9ac4c9c1ad3c02d9",
-        "en": ""
-      }
+      "notion": "https://app.notion.com/p/4249abbbb505804c9ac4c9c1ad3c02d9"
     },
     {
       "id": "four-language-table",
       "series": "dojo",
       "status": "wip",
-      "title": {
-        "ja": "４言語対応表",
-        "en": "Four-Language Cheat Sheet"
-      },
-      "desc": {
-        "ja": "同じ書き方を言語ごとに横に並べて見比べる、自分用の文法対応表。",
-        "en": "A personal cheat sheet that lines up the same syntax side by side across languages."
-      },
+      "title": "４言語対応表",
+      "desc": "同じ書き方を言語ごとに横に並べて見比べる、自分用の文法対応表。",
       "stack": [
         "Notion"
       ],
       "links": [],
-      "notion": {
-        "ja": "https://app.notion.com/p/0809abbbb5058262aa1a81b949822dd7",
-        "en": ""
-      }
+      "notion": "https://app.notion.com/p/0809abbbb5058262aa1a81b949822dd7"
     },
     {
       "id": "english-phonetics-db",
       "series": "dojo",
       "status": "wip",
       "title": "English Phonetics Database",
-      "desc": {
-        "ja": "英語の音・綴り・例語を3つのデータベースで結びつけ、発音のルールを整理した学習資料集。",
-        "en": "A study collection that links English sounds, spellings and sample words across three databases to map out pronunciation rules."
-      },
+      "desc": "英語の音・綴り・例語を3つのデータベースで結びつけ、発音のルールを整理した学習資料集。",
       "stack": [
         "Notion"
       ],
       "links": [],
-      "notion": {
-        "ja": "https://app.notion.com/p/9629abbbb50583398e7801834aecc357",
-        "en": ""
-      }
+      "notion": "https://app.notion.com/p/9629abbbb50583398e7801834aecc357"
     },
     {
       "id": "writing-pipeline",
       "series": "ops-notes",
       "status": "in-use",
       "title": "Writing Pipeline",
-      "desc": {
-        "ja": "思いついた文章をためて推敲し、公開まで管理するNotionのデータベース。",
-        "en": "A Notion database for stocking drafts, revising them and tracking them to publication."
-      },
+      "desc": "思いついた文章をためて推敲し、公開まで管理するNotionのデータベース。",
       "stack": [
         "Notion"
       ],
       "links": [],
-      "notion": {
-        "ja": "",
-        "en": ""
-      }
+      "notion": ""
     },
     {
       "id": "times-buddy",
       "series": "ops-notes",
       "status": "in-use",
       "title": "times-buddy",
-      "desc": {
-        "ja": "Slackの日記チャンネルに返信するボットと、毎週の振り返り。",
-        "en": "A bot that replies in my Slack diary channel, plus a weekly review."
-      },
+      "desc": "Slackの日記チャンネルに返信するボットと、毎週の振り返り。",
       "stack": [
         "Slack",
         "Make",
         "Claude"
       ],
       "links": [],
-      "notion": {
-        "ja": "",
-        "en": ""
-      }
+      "notion": ""
     }
   ],
   "beforeAi": [
     {
       "id": "anki-custom-notetypes",
       "title": "Anki Custom NoteTypes",
-      "desc": {
-        "ja": "英語学習のために自作したAnkiのノートタイプ8種。AIと協業する前から、自分の学び方に合わせて道具を作ってきた記録です。",
-        "en": "Eight hand-built Anki note types for learning English — tools I was making for my own way of learning before working with AI."
-      },
+      "desc": "英語学習のために自作したAnkiのノートタイプ8種。AIと協業する前から、自分の学び方に合わせて道具を作ってきた記録です。",
       "links": [
         {
           "label": "GitHub",
           "url": "https://github.com/Kackey/Anki_Custom_NoteTypes"
         }
       ],
-      "notion": {
-        "ja": "",
-        "en": ""
-      }
+      "notion": ""
     }
   ],
   "updates": [
     {
       "date": "2026.12",
-      "text": {
-        "ja": "Claude FDE 獲得プロジェクトほか4作品をWIPとして追加",
-        "en": "Added four works in progress, led by the Claude FDE Project"
-      }
+      "text": "Claude 学習プロジェクトほか4作品をWIPとして追加"
     },
     {
       "date": "2026.12",
-      "text": {
-        "ja": "サイトを公開しました",
-        "en": "Launched this site"
-      }
+      "text": "サイトを公開しました"
     },
     {
       "date": "2026.11",
-      "text": {
-        "ja": "Spoon Awards Simp Tracker を公開",
-        "en": "Released Spoon Awards Simp Tracker"
-      }
+      "text": "Spoon Awards Simp Tracker を公開"
     }
   ]
 }

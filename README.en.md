@@ -19,10 +19,10 @@ The works list comes from the Notion database "ポートフォリオ詳細ペー
 
 1. Create a Notion integration (the "Read content" capability is enough) and connect it to the database and to any page used as an external page (the page's "…" menu › Connections)
 2. Only rows with "掲載" (publish) checked and "公開範囲" (access) set to "公開" (public) are published. Email-only and password rows wait until access control is in place
-3. A work's detail page is the row's own body, or the page in "外部ページURL" when "外部ページを使う" is checked. An English version goes in "英語版ページURL"
+3. A work's detail page is the row's own body, or the page in "外部ページURL" when "外部ページを使う" is checked
 4. Cards are sorted by "並び順" (order). Works with "注目" (featured) checked come first as a wide card
 
-- URLs: `/works/<work id>/` in Japanese, `/en/works/<work id>/` in English
+- URLs: `/works/<work id>/`. The site is in Japanese only (old `/en/` URLs redirect to the Japanese pages)
 - Databases on a page are shown as tables (people, email, phone and file columns are hidden; up to the first 100 rows per database)
 - Child pages and database rows are written to `/works/<work id>/p/<page id>/`. Only pages under the work's Notion page are published; links to pages outside it are not shown
 - Images and files stored in Notion are downloaded at build time and served from `/notion-assets/`

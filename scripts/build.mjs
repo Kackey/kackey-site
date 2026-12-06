@@ -3,9 +3,9 @@
 // 1. Copies ./public to ./dist.
 // 2. Reads each work's Notion page (and its child pages and database rows),
 //    downloads Notion-hosted images and files, and writes plain HTML pages:
-//      /works/<id>/                 Japanese UI
+//      /works/<id>/                 the work's detail page
 //      /works/<id>/p/<pageId>/      a child page or database row under that work
-//      /en/works/<id>/...           the same pages with the English UI
+// The site is Japanese only.
 //
 // NOTION_TOKEN is read from the environment (or .dev.vars when run locally).
 // Without it, every detail page shows a "coming soon" note.
@@ -37,37 +37,19 @@ const SERIES_LABEL = {
   "before-ai": "Before AI",
 };
 const STATUS_LABEL = { live: "Live", wip: "WIP", "in-use": "In use", archive: "Archive" };
-const LANGS = ["ja", "en"];
-
+// UI strings for the detail pages (the site is Japanese only).
 const T = {
-  ja: {
-    back: "← 作品一覧へ",
-    pending: "詳しい説明は準備中です。",
-    error: "説明を読み込めませんでした。",
-    links: "リンク",
-    other: "English",
-    untitled: "（無題）",
-    linkedPage: "関連ページ",
-    dbUnavailable: "このデータベースは表示できませんでした。",
-    noRows: "まだ項目がありません。",
-    moreRows: "先頭の100件を表示しています。",
-    skipped: "（この部分は省略しました）",
-    updated: "Notionから更新",
-  },
-  en: {
-    back: "← Back to works",
-    pending: "A detailed write-up is coming soon.",
-    error: "Couldn't load the write-up.",
-    links: "Links",
-    other: "日本語",
-    untitled: "(Untitled)",
-    linkedPage: "Linked page",
-    dbUnavailable: "This database couldn't be shown.",
-    noRows: "No entries yet.",
-    moreRows: "Showing the first 100 entries.",
-    skipped: "(Omitted)",
-    updated: "Synced from Notion",
-  },
+  back: "← 作品一覧へ",
+  pending: "詳しい説明は準備中です。",
+  error: "説明を読み込めませんでした。",
+  links: "リンク",
+  untitled: "（無題）",
+  linkedPage: "関連ページ",
+  dbUnavailable: "このデータベースは表示できませんでした。",
+  noRows: "まだ項目がありません。",
+  moreRows: "先頭の100件を表示しています。",
+  skipped: "（この部分は省略しました）",
+  updated: "Notionから更新",
 };
 
 async function loadToken() {
@@ -78,18 +60,8 @@ async function loadToken() {
   return match ? match[1].trim() : null;
 }
 
-const titleOf = (work, lang) =>
-  typeof work.title === "string" ? work.title : (work.title[lang] || work.title.ja);
-
-const prefix = (lang) => (lang === "en" ? "/en" : "");
-const workPath = (lang, workId) => `${prefix(lang)}/works/${workId}/`;
-const subPath = (lang, workId, pageId) => `${prefix(lang)}/works/${workId}/p/${pageId}/`;
-const otherLang = (lang) => (lang === "ja" ? "en" : "ja");
-
-function rootPageId(work, lang) {
-  const notion = work.notion || {};
-  return normalizePageId(notion[lang]) || normalizePageId(notion.ja);
-}
+const workPath = (workId) => `/works/${workId}/`;
+const subPath = (workId, pageId) => `/works/${workId}/p/${pageId}/`;
 
 // ---------------------------------------------------------------------------
 // Crawling Notion
@@ -167,18 +139,14 @@ async function localizeFiles(blocks) {
 // ---------------------------------------------------------------------------
 // HTML
 
-function layout({ lang, pathname, title, description, header, bodyHtml }) {
-  const t = T[lang];
-  const otherPath = pathname.replace(/^\/en(?=\/)/, "");
-  const switchHref = lang === "ja" ? `/en${pathname}` : otherPath;
+function layout({ title, description, header, bodyHtml }) {
   return `<!doctype html>
-<html lang="${lang}">
+<html lang="ja">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(title)} — Kackey</title>
   <meta name="description" content="${escapeHtml(description)}">
-  <link rel="alternate" hreflang="${otherLang(lang)}" href="${escapeHtml(switchHref)}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -189,8 +157,7 @@ function layout({ lang, pathname, title, description, header, bodyHtml }) {
     <header class="site-header">
       <a class="logo" href="/">Kackey<span class="dot">.</span></a>
       <nav aria-label="Main" class="nav">
-        <a href="/#works">${t.back}</a>
-        <a class="lang-toggle" href="${escapeHtml(switchHref)}">${t.other}</a>
+        <a href="/#works">${T.back}</a>
       </nav>
     </header>
     <main class="detail">
@@ -207,8 +174,7 @@ function layout({ lang, pathname, title, description, header, bodyHtml }) {
 `;
 }
 
-function workHeader(work, lang) {
-  const t = T[lang];
+function workHeader(work) {
   const status = work.status
     ? `<span class="${work.status === "wip" ? "badge badge-wip" : "badge"}">${escapeHtml(STATUS_LABEL[work.status] || work.status)}</span>`
     : `<span class="badge">Before AI</span>`;
@@ -216,10 +182,10 @@ function workHeader(work, lang) {
   const links = (work.links || []).map((l) => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${escapeHtml(l.label)}</a>`).join("");
   const stack = (work.stack || []).length ? `<p class="stack">${escapeHtml(work.stack.join(" · "))}</p>` : "";
   return `<div class="card-meta"><span>${series}</span>${status}</div>
-      <h1>${escapeHtml(titleOf(work, lang))}</h1>
-      <p class="lead">${escapeHtml(work.desc?.[lang] || "")}</p>
+      <h1>${escapeHtml(work.title)}</h1>
+      <p class="lead">${escapeHtml(work.desc || "")}</p>
       ${stack}
-      ${links ? `<div class="card-links" aria-label="${t.links}">${links}</div>` : ""}`;
+      ${links ? `<div class="card-links" aria-label="${T.links}">${links}</div>` : ""}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -298,7 +264,6 @@ async function downloadThumbnail(row, id) {
 async function rowToWork(row) {
   const p = row.properties || {};
   const id = plainText(p["作品ID"]);
-  const titleJa = plainText(p["名前"]);
   const useExternal = Boolean(p["外部ページを使う"]?.checkbox);
   return {
     id,
@@ -306,14 +271,11 @@ async function rowToWork(row) {
     status: STATUS_KEY[selectName(p["状態"])] || "wip",
     featured: Boolean(p["注目"]?.checkbox),
     order: p["並び順"]?.number ?? 9999,
-    title: { ja: titleJa, en: plainText(p["Title (EN)"]) || titleJa },
-    desc: { ja: plainText(p["説明（日本語）"]), en: plainText(p["Description (EN)"]) },
+    title: plainText(p["名前"]),
+    desc: plainText(p["説明（日本語）"]),
     stack: (p["技術"]?.multi_select || []).map((o) => o.name),
     links: parseLinks(plainText(p["リンク"])),
-    notion: {
-      ja: useExternal ? (p["外部ページURL"]?.url || "") : row.id,
-      en: p["英語版ページURL"]?.url || "",
-    },
+    notion: useExternal ? (p["外部ページURL"]?.url || "") : row.id,
     thumbnail: await downloadThumbnail(row, id),
   };
 }
@@ -384,63 +346,55 @@ async function main() {
   let failures = 0;
 
   for (const work of works) {
-    for (const lang of LANGS) {
-      const t = T[lang];
-      const rootId = rootPageId(work, lang);
-      let tree = new Set();
-      let body;
-      if (!client || !rootId) {
-        body = `<p class="muted">${t.pending}</p>`;
-      } else {
-        try {
-          tree = await crawl(client, pages, rootId, titleOf(work, lang));
-          for (const id of tree) await localizeFiles(pages.get(id).blocks);
-          body = null;
-        } catch (err) {
-          failures += 1;
-          console.warn(`  ! ${work.id} (${lang}): ${err.message}`);
-          body = `<p class="muted">${t.error}</p>`;
-          tree = new Set();
-        }
+    const rootId = normalizePageId(work.notion);
+    let tree = new Set();
+    let body;
+    if (!client || !rootId) {
+      body = `<p class="muted">${T.pending}</p>`;
+    } else {
+      try {
+        tree = await crawl(client, pages, rootId, work.title);
+        for (const id of tree) await localizeFiles(pages.get(id).blocks);
+        body = null;
+      } catch (err) {
+        failures += 1;
+        console.warn(`  ! ${work.id}: ${err.message}`);
+        body = `<p class="muted">${T.error}</p>`;
+        tree = new Set();
       }
-
-      const ctx = {
-        t,
-        pageLink: (id) => {
-          const pid = normalizePageId(id);
-          if (pid === rootId) return workPath(lang, work.id);
-          return tree.has(pid) ? subPath(lang, work.id, pid) : null;
-        },
-      };
-
-      const rootPath = workPath(lang, work.id);
-      await writePage(rootPath, layout({
-        lang,
-        pathname: rootPath,
-        title: titleOf(work, lang),
-        description: work.desc?.[lang] || "",
-        header: workHeader(work, lang),
-        bodyHtml: body ?? renderBlocks(pages.get(rootId).blocks, ctx),
-      }));
-
-      for (const pid of tree) {
-        if (pid === rootId) continue;
-        const page = pages.get(pid);
-        const title = page.title || t.untitled;
-        const pathname = subPath(lang, work.id, pid);
-        const props = page.properties ? renderPageProperties({ properties: page.properties }) : "";
-        await writePage(pathname, layout({
-          lang,
-          pathname,
-          title: `${title} · ${titleOf(work, lang)}`,
-          description: "",
-          header: `<p class="breadcrumb"><a href="${rootPath}">${escapeHtml(titleOf(work, lang))}</a></p>
-      <h1>${escapeHtml(title)}</h1>`,
-          bodyHtml: props + renderBlocks(page.blocks, ctx),
-        }));
-      }
-      if (lang === "ja") console.log(`${work.id}: ${tree.size} page(s)`);
     }
+
+    const ctx = {
+      t: T,
+      pageLink: (id) => {
+        const pid = normalizePageId(id);
+        if (pid === rootId) return workPath(work.id);
+        return tree.has(pid) ? subPath(work.id, pid) : null;
+      },
+    };
+
+    const rootPath = workPath(work.id);
+    await writePage(rootPath, layout({
+      title: work.title,
+      description: work.desc || "",
+      header: workHeader(work),
+      bodyHtml: body ?? renderBlocks(pages.get(rootId).blocks, ctx),
+    }));
+
+    for (const pid of tree) {
+      if (pid === rootId) continue;
+      const page = pages.get(pid);
+      const title = page.title || T.untitled;
+      const props = page.properties ? renderPageProperties({ properties: page.properties }) : "";
+      await writePage(subPath(work.id, pid), layout({
+        title: `${title} · ${work.title}`,
+        description: "",
+        header: `<p class="breadcrumb"><a href="${rootPath}">${escapeHtml(work.title)}</a></p>
+      <h1>${escapeHtml(title)}</h1>`,
+        bodyHtml: props + renderBlocks(page.blocks, ctx),
+      }));
+    }
+    console.log(`${work.id}: ${tree.size} page(s)`);
   }
 
   console.log(`Done. Notion API calls: ${client ? client.count : 0}${failures ? `, failures: ${failures}` : ""}`);
