@@ -1,6 +1,5 @@
 # kackey-site
 
-日本語 | [English](README.en.md)
 
 Kackey のポートフォリオサイトです。#KackeyAI として AI と協業して作った作品と、その作り方を並べています。
 
