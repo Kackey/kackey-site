@@ -50,6 +50,7 @@ const T = {
   moreRows: "先頭の100件を表示しています。",
   skipped: "（この部分は省略しました）",
   updated: "Notionから更新",
+  openNotion: "Notionで見る ↗",
 };
 
 async function loadToken() {
@@ -185,7 +186,8 @@ function workHeader(work) {
       <h1>${escapeHtml(work.title)}</h1>
       <p class="lead">${escapeHtml(work.desc || "")}</p>
       ${stack}
-      ${links ? `<div class="card-links" aria-label="${T.links}">${links}</div>` : ""}`;
+      ${links ? `<div class="card-links" aria-label="${T.links}">${links}</div>` : ""}
+      ${work.publicUrl ? `<p class="cta"><a class="btn btn-solid" href="${escapeHtml(work.publicUrl)}" target="_blank" rel="noopener">${T.openNotion}</a></p>` : ""}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -260,11 +262,22 @@ async function downloadThumbnail(row, id) {
   }
 }
 
+// "表示方法" (how the detail page is made):
+//   サイト内（本文）       the row's own body, rendered on the site (default)
+//   サイト内（外部ページ） the page in "外部ページURL", rendered on the site
+//   Notion公開ページ       the row's body as a short intro, plus a button to the
+//                          Notion web-published page in "Notion公開URL"
+const DISPLAY_KEY = {
+  "サイト内（本文）": "page",
+  "サイト内（外部ページ）": "external",
+  "Notion公開ページ": "notion-public",
+};
+
 /** Turns one database row into the work object the site uses. */
 async function rowToWork(row) {
   const p = row.properties || {};
   const id = plainText(p["作品ID"]);
-  const useExternal = Boolean(p["外部ページを使う"]?.checkbox);
+  const display = DISPLAY_KEY[selectName(p["表示方法"])] || "page";
   return {
     id,
     series: SERIES_KEY[selectName(p["シリーズ"])] || "build-log",
@@ -275,7 +288,9 @@ async function rowToWork(row) {
     desc: plainText(p["説明（日本語）"]),
     stack: (p["技術"]?.multi_select || []).map((o) => o.name),
     links: parseLinks(plainText(p["リンク"])),
-    notion: useExternal ? (p["外部ページURL"]?.url || "") : row.id,
+    display,
+    notion: display === "external" ? (p["外部ページURL"]?.url || "") : row.id,
+    ...(display === "notion-public" ? { publicUrl: p["Notion公開URL"]?.url || "" } : {}),
     thumbnail: await downloadThumbnail(row, id),
   };
 }
@@ -302,6 +317,11 @@ async function loadWorksFromNotion(client) {
     const access = selectName(p["公開範囲"]) || "公開";
     if (access !== "公開") {
       console.log(`  - skipped ${id}: 公開範囲 is ${access} (protected pages are not published yet)`);
+      continue;
+    }
+    const display = selectName(p["表示方法"]);
+    if (display === "Notion公開ページ" && !/^https:\/\//.test(p["Notion公開URL"]?.url || "")) {
+      console.warn(`  ! skipped ${id}: 表示方法 is Notion公開ページ but Notion公開URL is empty`);
       continue;
     }
     seen.add(id);
