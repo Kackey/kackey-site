@@ -92,14 +92,14 @@
       "notion": ""
     },
     {
-      "id": "multi-ai-dev-team",
+      "id": "multi-ai-team",
       "series": "lab-log",
       "status": "wip",
-      "title": "Multi-AI Dev Team",
-      "desc": "Claude Codeを司令塔に、設計・UI・テスト・レビューを複数のAIで分担する開発環境。",
+      "title": "Multi-AI Team",
+      "desc": "複数のAIに役割分担させて、システム開発や文章作成を進める環境づくり。いまは構想の段階です。",
       "stack": [
-        "Claude Code",
-        "Antigravity"
+        "Antigravity",
+        "Claude Code"
       ],
       "links": [],
       "notion": ""
