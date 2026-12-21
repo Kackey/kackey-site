@@ -38,6 +38,10 @@ a:hover { color: var(--accent); }
 .btn-solid { background: var(--ink); color: var(--bg); }
 .btn-solid:hover { background: var(--accent); color: #fff; }
 .btn-line { border: 1px solid var(--ink); }
+.btn-line:hover { border-color: var(--accent); color: var(--accent); }
+.work-actions { margin: 24px 0 8px; }
+.work-actions .btn-solid { background: var(--accent); color: #fff; }
+.work-actions .btn-solid:hover { background: var(--ink); color: var(--bg); }
 
 .works { display: flex; flex-direction: column; gap: 32px; padding-bottom: 96px; }
 .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }

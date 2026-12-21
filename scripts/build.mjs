@@ -180,14 +180,21 @@ function workHeader(work) {
     ? `<span class="${work.status === "wip" ? "badge badge-wip" : "badge"}">${escapeHtml(STATUS_LABEL[work.status] || work.status)}</span>`
     : `<span class="badge">Before AI</span>`;
   const series = work.series ? escapeHtml(SERIES_LABEL[work.series] || work.series) : "Before AI";
-  const links = (work.links || []).map((l) => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${escapeHtml(l.label)}</a>`).join("");
+  // Every outbound link (the Notion page and the "リンク" rows) is a button, so readers
+  // can tell at a glance what they can open. The first one is the primary action.
+  const actions = [
+    ...(work.publicUrl ? [{ label: T.openNotion, url: work.publicUrl }] : []),
+    ...(work.links || []).map((l) => ({ label: `${l.label} ↗`, url: l.url })),
+  ];
+  const buttons = actions
+    .map((a, i) => `<a class="btn ${i === 0 ? "btn-solid" : "btn-line"}" href="${escapeHtml(a.url)}" target="_blank" rel="noopener">${escapeHtml(a.label)}</a>`)
+    .join("");
   const stack = (work.stack || []).length ? `<p class="stack">${escapeHtml(work.stack.join(" · "))}</p>` : "";
   return `<div class="card-meta"><span>${series}</span>${status}</div>
       <h1>${escapeHtml(work.title)}</h1>
       <p class="lead">${escapeHtml(work.desc || "")}</p>
-      ${stack}
-      ${links ? `<div class="card-links" aria-label="${T.links}">${links}</div>` : ""}
-      ${work.publicUrl ? `<p class="cta"><a class="btn btn-solid" href="${escapeHtml(work.publicUrl)}" target="_blank" rel="noopener">${T.openNotion}</a></p>` : ""}`;
+      ${buttons ? `<div class="cta work-actions" aria-label="${T.links}">${buttons}</div>` : ""}
+      ${stack}`;
 }
 
 // ---------------------------------------------------------------------------
