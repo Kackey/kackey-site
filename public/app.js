@@ -38,9 +38,6 @@ function renderWorks() {
       class: w.status === "wip" ? "badge badge-wip" : "badge",
       text: STATUS_LABEL[w.status] || w.status,
     });
-    const links = el("div", { class: "card-links" },
-      // Works in progress get no links, same as on the detail pages.
-      (w.status === "wip" ? [] : w.links).map((l) => el("a", { href: l.url, text: l.label, target: "_blank", rel: "noopener" })));
     const detailUrl = detailPath(w.id);
     const metaLabel = w.featured
       ? el("span", {}, [el("span", { class: "featured-label", text: "注目" }), ` ${SERIES_LABEL[w.series] || w.series}`])
@@ -53,8 +50,8 @@ function renderWorks() {
         el("div", { class: "card-meta" }, [metaLabel, badge]),
         el("h3", {}, [el("a", { class: "card-link", href: detailUrl, text: w.title })]),
         el("p", { class: "desc", text: w.desc }),
+        // Cards carry no outbound links: the card opens the detail page, where the links are buttons.
         w.stack.length ? el("p", { class: "stack", text: w.stack.join(" · ") }) : el("span"),
-        links,
       ]),
     ]));
   }
