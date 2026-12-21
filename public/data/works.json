@@ -19,7 +19,7 @@
     {
       "id": "spoon-awards-simp-tracker",
       "series": "build-log",
-      "status": "live",
+      "status": "public",
       "title": "Spoon Awards Simp Tracker",
       "desc": "推しへ贈ったスプと金額を記録するスプレッドシート。英語版・日本語版を公開。",
       "stack": [
@@ -31,7 +31,7 @@
     {
       "id": "text-tools",
       "series": "build-log",
-      "status": "live",
+      "status": "public",
       "title": "Text Tools",
       "desc": "文字数カウント、表→Markdown、表→テキスト。ブラウザですぐ使える3つの小さな道具。",
       "stack": [
@@ -57,7 +57,7 @@
     {
       "id": "competitive-programming-local-kit",
       "series": "dojo",
-      "status": "live",
+      "status": "public",
       "title": "Competitive Programming Local Kit",
       "desc": "AtCoder・paizaの問題を手元のVS Codeで解く非公式ツール。取り込み・テスト・デバッグまで。",
       "stack": [
@@ -194,7 +194,7 @@
     {
       "id": "writing-pipeline",
       "series": "ops-notes",
-      "status": "in-use",
+      "status": "private",
       "title": "Writing Pipeline",
       "desc": "思いついた文章をためて推敲し、公開まで管理するNotionのデータベース。",
       "stack": [
@@ -206,7 +206,7 @@
     {
       "id": "times-buddy",
       "series": "ops-notes",
-      "status": "in-use",
+      "status": "private",
       "title": "times-buddy",
       "desc": "Slackの日記チャンネルに返信するボットと、毎週の振り返り。",
       "stack": [

@@ -36,7 +36,8 @@ const SERIES_LABEL = {
   "ops-notes": "Ops Notes",
   "before-ai": "Before AI",
 };
-const STATUS_LABEL = { live: "Live", wip: "WIP", "in-use": "In use", archive: "Archive" };
+// Status labels are written out in full: "WIP" is not familiar to Japanese readers.
+const STATUS_LABEL = { public: "Public", private: "Private", wip: "Work in Progress" };
 // UI strings for the detail pages (the site is Japanese only).
 const T = {
   back: "← 作品一覧へ",
@@ -182,7 +183,8 @@ function workHeader(work) {
   const series = work.series ? escapeHtml(SERIES_LABEL[work.series] || work.series) : "Before AI";
   // Every outbound link (the Notion page and the "リンク" rows) is a solid button, so readers
   // can tell at a glance what they can open. All links look the same: none outranks the others.
-  const actions = [
+  // Works in progress get no links: there is nothing finished to open yet.
+  const actions = work.status === "wip" ? [] : [
     ...(work.publicUrl ? [{ label: T.openNotion, url: work.publicUrl }] : []),
     ...(work.links || []).map((l) => ({ label: `${l.label} ↗`, url: l.url })),
   ];
@@ -215,7 +217,7 @@ const SERIES_KEY = {
   "Ops Notes": "ops-notes",
   "Before AI": "before-ai",
 };
-const STATUS_KEY = { "Live": "live", "WIP": "wip", "In use": "in-use", "Archive": "archive" };
+const STATUS_KEY = { "Public": "public", "Private": "private", "Work in Progress": "wip" };
 
 const plainText = (prop) => (prop?.rich_text || prop?.title || []).map((t) => t.plain_text).join("").trim();
 const selectName = (prop) => prop?.select?.name || "";

@@ -7,7 +7,7 @@ const SERIES_LABEL = {
   "ops-notes": "Ops Notes",
 };
 
-const STATUS_LABEL = { live: "Live", wip: "WIP", "in-use": "In use", archive: "Archive" };
+const STATUS_LABEL = { public: "Public", private: "Private", wip: "Work in Progress" };
 
 const state = { filter: "all", data: null };
 
@@ -39,7 +39,8 @@ function renderWorks() {
       text: STATUS_LABEL[w.status] || w.status,
     });
     const links = el("div", { class: "card-links" },
-      w.links.map((l) => el("a", { href: l.url, text: l.label, target: "_blank", rel: "noopener" })));
+      // Works in progress get no links, same as on the detail pages.
+      (w.status === "wip" ? [] : w.links).map((l) => el("a", { href: l.url, text: l.label, target: "_blank", rel: "noopener" })));
     const detailUrl = detailPath(w.id);
     const metaLabel = w.featured
       ? el("span", {}, [el("span", { class: "featured-label", text: "注目" }), ` ${SERIES_LABEL[w.series] || w.series}`])
