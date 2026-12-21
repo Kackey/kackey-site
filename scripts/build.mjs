@@ -225,6 +225,24 @@ function fileSource(file) {
   return file.type === "external" ? file.external?.url : file.file?.url;
 }
 
+// Base URL of the owner's Notion web-published pages. When a notion.site URL is pasted
+// into the "リンク" property, Notion turns it into a page/database mention, which has no
+// URL in its plain text. Such mentions are written back as public notion.site URLs.
+const NOTION_SITE = "https://horn-wheel-af6.notion.site";
+
+/** Plain text of the "リンク" property, with page/database mentions turned into public URLs. */
+function linksText(prop) {
+  return (prop?.rich_text || [])
+    .map((t) => {
+      const m = t.type === "mention" ? t.mention : null;
+      const id = m?.page?.id || m?.database?.id;
+      if (id) return `${NOTION_SITE}/${id.replace(/-/g, "")}`;
+      return t.plain_text;
+    })
+    .join("")
+    .trim();
+}
+
 /** Parses the "リンク" property: one "label | URL" per line. */
 function parseLinks(text) {
   const links = [];
@@ -294,7 +312,7 @@ async function rowToWork(row) {
     title: plainText(p["名前"]),
     desc: plainText(p["説明（日本語）"]),
     stack: (p["技術"]?.multi_select || []).map((o) => o.name),
-    links: parseLinks(plainText(p["リンク"])),
+    links: parseLinks(linksText(p["リンク"])),
     display,
     notion: display === "external" ? (p["外部ページURL"]?.url || "") : row.id,
     ...(display === "notion-public" ? { publicUrl: p["Notion公開URL"]?.url || "" } : {}),
