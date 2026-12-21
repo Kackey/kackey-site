@@ -105,16 +105,16 @@
       "notion": ""
     },
     {
-      "id": "kh-anime",
+      "id": "english-direct-animation",
       "series": "build-log",
       "status": "wip",
-      "title": "kh-anime",
-      "desc": "KHシステム式英語直解アニメーション。Anime.js v5で制作中。",
+      "title": "英語直解アニメーション",
+      "desc": "英語を「聞こえた順に、意味のかたまりで理解する」感覚を、動く絵で伝えるアニメーション。同時通訳の訓練法を取り入れた英語学習法に沿って制作中です。",
       "stack": [
         "TypeScript",
-        "Anime.js"
+        "Anime.js",
+        "Claude Code"
       ],
-      "links": [],
       "notion": ""
     },
     {
