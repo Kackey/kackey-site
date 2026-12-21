@@ -180,14 +180,14 @@ function workHeader(work) {
     ? `<span class="${work.status === "wip" ? "badge badge-wip" : "badge"}">${escapeHtml(STATUS_LABEL[work.status] || work.status)}</span>`
     : `<span class="badge">Before AI</span>`;
   const series = work.series ? escapeHtml(SERIES_LABEL[work.series] || work.series) : "Before AI";
-  // Every outbound link (the Notion page and the "リンク" rows) is a button, so readers
-  // can tell at a glance what they can open. The first one is the primary action.
+  // Every outbound link (the Notion page and the "リンク" rows) is a solid button, so readers
+  // can tell at a glance what they can open. All links look the same: none outranks the others.
   const actions = [
     ...(work.publicUrl ? [{ label: T.openNotion, url: work.publicUrl }] : []),
     ...(work.links || []).map((l) => ({ label: `${l.label} ↗`, url: l.url })),
   ];
   const buttons = actions
-    .map((a, i) => `<a class="btn ${i === 0 ? "btn-solid" : "btn-line"}" href="${escapeHtml(a.url)}" target="_blank" rel="noopener">${escapeHtml(a.label)}</a>`)
+    .map((a) => `<a class="btn btn-solid" href="${escapeHtml(a.url)}" target="_blank" rel="noopener">${escapeHtml(a.label)}</a>`)
     .join("");
   const stack = (work.stack || []).length ? `<p class="stack">${escapeHtml(work.stack.join(" · "))}</p>` : "";
   return `<div class="card-meta"><span>${series}</span>${status}</div>
